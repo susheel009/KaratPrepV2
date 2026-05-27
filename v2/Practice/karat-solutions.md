@@ -20,29 +20,29 @@ For ladder problems, each solution gives:
 ### Debugging Solutions
 | # | Title | Quick answer |
 |---|---|---|
-| [DBG-01](#dbg-01-solution) | Static List Accumulator | List grows across calls — shared static state |
-| [DBG-02](#dbg-02-solution) | Integer Cache Boundary | true / false / true |
-| [DBG-03](#dbg-03-solution) | String Pool Reference | true / false / true / true |
-| [DBG-04](#dbg-04-solution) | Map Lookup Auto-Unbox | NullPointerException |
-| [DBG-05](#dbg-05-solution) | String + Int Concatenation | "Result: 53" / "Result: 8" / "8 items" |
-| [DBG-06](#dbg-06-solution) | printf Format Mismatch | IllegalFormatConversionException |
-| [DBG-07](#dbg-07-solution) | Remove While Iterating | ConcurrentModificationException |
-| [DBG-08](#dbg-08-solution) | Lambda in Loop Capture | 0 1 2 (with snapshot); compile error without |
-| [DBG-09](#dbg-09-solution) | Try-With-Resources Order | Reverse close order |
-| [DBG-10](#dbg-10-solution) | Finally Overrides Return | 2 / 99 |
-| [DBG-11](#dbg-11-solution) | Switch Without Break | "two three other" |
-| [DBG-12](#dbg-12-solution) | Integer Division | 2.0 2.5 2.5 |
-| [DBG-13](#dbg-13-solution) | Floating-Point Equality | false / true |
-| [DBG-14](#dbg-14-solution) | Shallow Copy of Nested List | Inner lists shared, outer not |
-| [DBG-15](#dbg-15-solution) | Arrays.asList Add | UnsupportedOperationException |
-| [DBG-16](#dbg-16-solution) | Static Method "Override" | "generic" / "bark" — method hiding |
-| [DBG-17](#dbg-17-solution) | String split Trailing | trailing empties trimmed by default |
-| [DBG-18](#dbg-18-solution) | Stream Reduce From Loop | 56 56 |
-| [DBG-19](#dbg-19-solution) | final Keyword | reassign const, subclass final, override final all fail |
-| [DBG-20](#dbg-20-solution) | Volatile Counter Race | not reliable — `count++` is not atomic |
-| [DBG-21](#dbg-21-solution) | parseInt Whitespace | only "42" succeeds |
-| [DBG-22](#dbg-22-solution) | PECS Wildcard | extends ⇒ read; super ⇒ write |
-| [DBG-23](#dbg-23-solution) | Mutable HashMap Key | hashCode/equals contract violation |
+| [DBG-01](#dbg-01-solution) | Default Field Aliases Static | Both carts share `DEFAULT_ITEMS` — same list reference |
+| [DBG-02](#dbg-02-solution) | Boxing, Cache, and `==` | false / true / true / true |
+| [DBG-03](#dbg-03-solution) | Constant Folding in the Pool | true / false / true / true |
+| [DBG-04](#dbg-04-solution) | Map `compute` on Missing Key | 1, then NullPointerException |
+| [DBG-05](#dbg-05-solution) | `char` Arithmetic in Concat | "35534" |
+| [DBG-06](#dbg-06-solution) | Format String Argument Count | grouped int, swap, IllegalFormatConversionException, MissingFormatArgumentException |
+| [DBG-07](#dbg-07-solution) | `removeIf` vs Map Iteration | `[1, 3, 5]` then ConcurrentModificationException |
+| [DBG-08](#dbg-08-solution) | Two Loops, One Capture Bug | Compile error on `total` — `sum` not effectively final |
+| [DBG-09](#dbg-09-solution) | Resource Constructor Throws | A & bomb open, only A closes, C never created |
+| [DBG-10](#dbg-10-solution) | `finally` Mutates Through Reference | 0 / 99 |
+| [DBG-11](#dbg-11-solution) | Switch with Two Missing Breaks | A / BC / C / F |
+| [DBG-12](#dbg-12-solution) | Overflow, Promotion, Precedence | MIN_VALUE / 2147483648 / MIN_VALUE / 0.5 / 1.0 |
+| [DBG-13](#dbg-13-solution) | NaN, Infinity, BigDecimal | false / true / true / false |
+| [DBG-14](#dbg-14-solution) | `List.copyOf` is Not a Deep Copy | 99, 2, UnsupportedOperationException |
+| [DBG-15](#dbg-15-solution) | `Arrays.asList(int[])` | 1 / 3 / 99 |
+| [DBG-16](#dbg-16-solution) | Field Hiding + Static Hiding | "animal" / "generic" / "animal says generic" |
+| [DBG-17](#dbg-17-solution) | Split with Regex Metachars | `[]` / `[a, b, c]` / `[, a, , b]` / `[, a, , b, ]` |
+| [DBG-18](#dbg-18-solution) | Reusing a Consumed Stream | Prints 3, then IllegalStateException |
+| [DBG-19](#dbg-19-solution) | `final` Field Reassigned | Compile error on `x = 2;` |
+| [DBG-20](#dbg-20-solution) | Double-Checked Locking | Prints 42 but broken without `volatile` on `instance` |
+| [DBG-21](#dbg-21-solution) | parseInt Edge Cases | 42 / 42 / NFE / 255 / NFE |
+| [DBG-22](#dbg-22-solution) | Generic `copy(src, dst)` | Second call fails to type-check — no T satisfies both bounds |
+| [DBG-23](#dbg-23-solution) | Record with a Mutable Component | 1 / null / null / true |
 
 ### Ladder Solutions
 | # | Bug | Extension |
