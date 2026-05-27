@@ -47,32 +47,35 @@ Patterns confirmed from real Citi/Karat candidate reports (see `Karat_Question_B
 
 ## Debugging Problems Reference
 
-**20 predict-the-output & find-the-bug problems** — all in [`karat-debugging-problems.md`](karat-debugging-problems.md).
+**23 predict-the-output & find-the-bug problems** — all in [`karat-debugging-problems.md`](karat-debugging-problems.md). Some snippets do not compile; always answer **Compiles? → Output / Exception → Mechanism**.
 
 | # | Problem | Pattern | Link |
 |:---:|---|---|:---:|
-| 1 | Static List Accumulator | Shared mutable state | [→ DBG-01](karat-debugging-problems.md#dbg-01--static-list-accumulator) |
-| 2 | Integer Cache Boundary | Autoboxing & Integer cache | [→ DBG-02](karat-debugging-problems.md#dbg-02--integer-cache-boundary) |
-| 3 | String Pool Reference | `==` vs `.equals` for Strings | [→ DBG-03](karat-debugging-problems.md#dbg-03--string-pool-reference) |
-| 4 | Map Lookup Auto-Unbox | NullPointerException on autoboxing | [→ DBG-04](karat-debugging-problems.md#dbg-04--map-lookup-auto-unbox) |
-| 5 | String + Int Concatenation | Operator precedence in concat | [→ DBG-05](karat-debugging-problems.md#dbg-05--string--int-concatenation) |
-| 6 | printf Format Mismatch | IllegalFormatConversionException | [→ DBG-06](karat-debugging-problems.md#dbg-06--printf-format-mismatch) |
-| 7 | Remove While Iterating | ConcurrentModificationException | [→ DBG-07](karat-debugging-problems.md#dbg-07--remove-while-iterating) |
-| 8 | Lambda in Loop Capture | Effectively-final / closure | [→ DBG-08](karat-debugging-problems.md#dbg-08--lambda-in-loop-capture) |
-| 9 | Try-With-Resources Order | Reverse close order, suppressed exceptions | [→ DBG-09](karat-debugging-problems.md#dbg-09--try-with-resources-order) |
-| 10 | Finally Overrides Return | Control flow in try/finally | [→ DBG-10](karat-debugging-problems.md#dbg-10--finally-overrides-return) |
-| 11 | Switch Without Break | Fall-through | [→ DBG-11](karat-debugging-problems.md#dbg-11--switch-without-break) |
-| 12 | Integer Division Truncation | Primitive arithmetic | [→ DBG-12](karat-debugging-problems.md#dbg-12--integer-division-truncation) |
-| 13 | Floating-Point Equality | Float representation | [→ DBG-13](karat-debugging-problems.md#dbg-13--floating-point-equality) |
-| 14 | Shallow Copy of Nested List | Reference vs value copying | [→ DBG-14](karat-debugging-problems.md#dbg-14--shallow-copy-of-nested-list) |
-| 15 | Arrays.asList Add | UnsupportedOperationException | [→ DBG-15](karat-debugging-problems.md#dbg-15--arraysaslist-add) |
-| 16 | Static Method "Override" | Method hiding vs overriding | [→ DBG-16](karat-debugging-problems.md#dbg-16--static-method-override) |
-| 17 | String split Trailing Empties | String.split(regex, limit) | [→ DBG-17](karat-debugging-problems.md#dbg-17--string-split-trailing-empties) |
-| 18 | Stream Reduce From Loop | Stream API decoding | [→ DBG-18](karat-debugging-problems.md#dbg-18--stream-reduce-from-loop) |
-| 19 | final Keyword Three Ways | final on var/method/class | [→ DBG-19](karat-debugging-problems.md#dbg-19--final-keyword-three-ways) |
-| 20 | Volatile Counter Race | Thread safety, atomicity vs visibility | [→ DBG-20](karat-debugging-problems.md#dbg-20--volatile-counter-race) |
+| 1 | Default Field Aliases Static | Reference aliasing via default field initialiser | [→ DBG-01](karat-debugging-problems.md#dbg-01--default-field-aliases-static) |
+| 2 | Boxing, Cache, and `==` | Integer cache + reference-vs-primitive `==` | [→ DBG-02](karat-debugging-problems.md#dbg-02--boxing-cache-and-) |
+| 3 | Constant Folding in the Pool | Compile-time vs runtime string concat | [→ DBG-03](karat-debugging-problems.md#dbg-03--constant-folding-in-the-pool) |
+| 4 | Map `compute` on Missing Key | `compute` vs `computeIfAbsent` + autobox NPE | [→ DBG-04](karat-debugging-problems.md#dbg-04--map-compute-on-missing-key) |
+| 5 | `char` Arithmetic in Concat | `+` precedence + char→int promotion | [→ DBG-05](karat-debugging-problems.md#dbg-05--char-arithmetic-in-concat) |
+| 6 | Format String Argument Count | `MissingFormatArgumentException` + positional | [→ DBG-06](karat-debugging-problems.md#dbg-06--format-string-argument-count) |
+| 7 | `removeIf` vs Map Iteration | False-confidence CME | [→ DBG-07](karat-debugging-problems.md#dbg-07--removeif-vs-map-iteration) |
+| 8 | Two Loops, One Capture Bug | Enhanced-for vs accumulator capture (compile error) | [→ DBG-08](karat-debugging-problems.md#dbg-08--two-loops-one-capture-bug) |
+| 9 | Resource Constructor Throws | Partial-init close skipping | [→ DBG-09](karat-debugging-problems.md#dbg-09--resource-constructor-throws) |
+| 10 | `finally` Mutates Through Reference | Return value snapshot vs alias mutation | [→ DBG-10](karat-debugging-problems.md#dbg-10--finally-mutates-through-reference) |
+| 11 | Switch with Two Missing Breaks | Fall-through accumulation | [→ DBG-11](karat-debugging-problems.md#dbg-11--switch-with-two-missing-breaks) |
+| 12 | Overflow, Promotion, Precedence | `int+1L` vs `int+int` widening | [→ DBG-12](karat-debugging-problems.md#dbg-12--overflow-promotion-precedence) |
+| 13 | NaN, Infinity, BigDecimal | IEEE 754 corners + BigDecimal scale | [→ DBG-13](karat-debugging-problems.md#dbg-13--nan-infinity-bigdecimal) |
+| 14 | `List.copyOf` is Not a Deep Copy | Immutable wrapper + shared references | [→ DBG-14](karat-debugging-problems.md#dbg-14--listcopyof-is-not-a-deep-copy) |
+| 15 | `Arrays.asList(int[])` | Varargs + primitive array trap | [→ DBG-15](karat-debugging-problems.md#dbg-15--arraysaslistint) |
+| 16 | Field Hiding + Static Hiding | Compile-time field/static dispatch | [→ DBG-16](karat-debugging-problems.md#dbg-16--field-hiding--static-hiding) |
+| 17 | Split with Regex Metachars | Unescaped `.` and trailing-empty rule | [→ DBG-17](karat-debugging-problems.md#dbg-17--split-with-regex-metachars) |
+| 18 | Reusing a Consumed Stream | `IllegalStateException` from second terminal op | [→ DBG-18](karat-debugging-problems.md#dbg-18--reusing-a-consumed-stream) |
+| 19 | `final` Field Reassigned | Definite assignment of final fields (compile error) | [→ DBG-19](karat-debugging-problems.md#dbg-19--final-field-reassigned) |
+| 20 | Double-Checked Locking | Missing `volatile` on singleton | [→ DBG-20](karat-debugging-problems.md#dbg-20--double-checked-locking) |
+| 21 | parseInt Edge Cases | Sign, leading zero, hex, overflow | [→ DBG-21](karat-debugging-problems.md#dbg-21--parseint-edge-cases) |
+| 22 | Generic `copy(src, dst)` | Wildcard inference failure (compile error) | [→ DBG-22](karat-debugging-problems.md#dbg-22--generic-copysrc-dst) |
+| 23 | Record with a Mutable Component | `hashCode` mutation breaks lookup | [→ DBG-23](karat-debugging-problems.md#dbg-23--record-with-a-mutable-component) |
 
-**Bonus problems:** [DBG-21 (parseInt)](karat-debugging-problems.md#dbg-21--parseint-with-whitespace) | [DBG-22 (PECS)](karat-debugging-problems.md#dbg-22--pecs-wildcard) | [DBG-23 (Mutable Key)](karat-debugging-problems.md#dbg-23--mutable-hashmap-key)
+**~4 problems are compile errors** (DBG-08, DBG-19, DBG-22, plus DBG-04 throws at runtime). Always start with *does it compile?*
 
 ---
 
