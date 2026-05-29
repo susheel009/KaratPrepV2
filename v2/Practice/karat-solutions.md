@@ -20,29 +20,29 @@ For ladder problems, each solution gives:
 ### Debugging Solutions
 | # | Title | Quick answer |
 |---|---|---|
-| [DBG-01](#dbg-01-solution) | Static List Accumulator | List grows across calls — shared static state |
-| [DBG-02](#dbg-02-solution) | Integer Cache Boundary | true / false / true |
-| [DBG-03](#dbg-03-solution) | String Pool Reference | true / false / true / true |
-| [DBG-04](#dbg-04-solution) | Map Lookup Auto-Unbox | NullPointerException |
-| [DBG-05](#dbg-05-solution) | String + Int Concatenation | "Result: 53" / "Result: 8" / "8 items" |
-| [DBG-06](#dbg-06-solution) | printf Format Mismatch | IllegalFormatConversionException |
-| [DBG-07](#dbg-07-solution) | Remove While Iterating | ConcurrentModificationException |
-| [DBG-08](#dbg-08-solution) | Lambda in Loop Capture | 0 1 2 (with snapshot); compile error without |
-| [DBG-09](#dbg-09-solution) | Try-With-Resources Order | Reverse close order |
-| [DBG-10](#dbg-10-solution) | Finally Overrides Return | 2 / 99 |
-| [DBG-11](#dbg-11-solution) | Switch Without Break | "two three other" |
-| [DBG-12](#dbg-12-solution) | Integer Division | 2.0 2.5 2.5 |
-| [DBG-13](#dbg-13-solution) | Floating-Point Equality | false / true |
-| [DBG-14](#dbg-14-solution) | Shallow Copy of Nested List | Inner lists shared, outer not |
-| [DBG-15](#dbg-15-solution) | Arrays.asList Add | UnsupportedOperationException |
-| [DBG-16](#dbg-16-solution) | Static Method "Override" | "generic" / "bark" — method hiding |
-| [DBG-17](#dbg-17-solution) | String split Trailing | trailing empties trimmed by default |
-| [DBG-18](#dbg-18-solution) | Stream Reduce From Loop | 56 56 |
-| [DBG-19](#dbg-19-solution) | final Keyword | reassign const, subclass final, override final all fail |
-| [DBG-20](#dbg-20-solution) | Volatile Counter Race | not reliable — `count++` is not atomic |
-| [DBG-21](#dbg-21-solution) | parseInt Whitespace | only "42" succeeds |
-| [DBG-22](#dbg-22-solution) | PECS Wildcard | extends ⇒ read; super ⇒ write |
-| [DBG-23](#dbg-23-solution) | Mutable HashMap Key | hashCode/equals contract violation |
+| [DBG-01](#dbg-01-solution) | Default Field Aliases Static | Both carts share `DEFAULT_ITEMS` — same list reference |
+| [DBG-02](#dbg-02-solution) | Boxing, Cache, and `==` | false / true / true / true |
+| [DBG-03](#dbg-03-solution) | Constant Folding in the Pool | true / false / true / true |
+| [DBG-04](#dbg-04-solution) | Map `compute` on Missing Key | 1, then NullPointerException |
+| [DBG-05](#dbg-05-solution) | `char` Arithmetic in Concat | "35534" |
+| [DBG-06](#dbg-06-solution) | Format String Argument Count | grouped int, swap, IllegalFormatConversionException, MissingFormatArgumentException |
+| [DBG-07](#dbg-07-solution) | `removeIf` vs Map Iteration | `[1, 3, 5]` then ConcurrentModificationException |
+| [DBG-08](#dbg-08-solution) | Two Loops, One Capture Bug | Compile error on `total` — `sum` not effectively final |
+| [DBG-09](#dbg-09-solution) | Resource Constructor Throws | A & bomb open, only A closes, C never created |
+| [DBG-10](#dbg-10-solution) | `finally` Mutates Through Reference | 0 / 99 |
+| [DBG-11](#dbg-11-solution) | Switch with Two Missing Breaks | A / BC / C / F |
+| [DBG-12](#dbg-12-solution) | Overflow, Promotion, Precedence | MIN_VALUE / 2147483648 / MIN_VALUE / 0.5 / 1.0 |
+| [DBG-13](#dbg-13-solution) | NaN, Infinity, BigDecimal | false / true / true / false |
+| [DBG-14](#dbg-14-solution) | `List.copyOf` is Not a Deep Copy | 99, 2, UnsupportedOperationException |
+| [DBG-15](#dbg-15-solution) | `Arrays.asList(int[])` | 1 / 3 / 99 |
+| [DBG-16](#dbg-16-solution) | Field Hiding + Static Hiding | "animal" / "generic" / "animal says generic" |
+| [DBG-17](#dbg-17-solution) | Split with Regex Metachars | `[]` / `[a, b, c]` / `[, a, , b]` / `[, a, , b, ]` |
+| [DBG-18](#dbg-18-solution) | Reusing a Consumed Stream | Prints 3, then IllegalStateException |
+| [DBG-19](#dbg-19-solution) | `final` Field Reassigned | Compile error on `x = 2;` |
+| [DBG-20](#dbg-20-solution) | Double-Checked Locking | Prints 42 but broken without `volatile` on `instance` |
+| [DBG-21](#dbg-21-solution) | parseInt Edge Cases | 42 / 42 / NFE / 255 / NFE |
+| [DBG-22](#dbg-22-solution) | Generic `copy(src, dst)` | Second call fails to type-check — no T satisfies both bounds |
+| [DBG-23](#dbg-23-solution) | Record with a Mutable Component | 1 / null / null / true |
 
 ### Ladder Solutions
 | # | Bug | Extension |
@@ -64,45 +64,50 @@ For ladder problems, each solution gives:
 
 ## DBG-01 Solution
 
-**Output:**
+**Compiles?** Yes. **Output:**
 ```
-[10]
-[10, 11]
-[10, 11, 12]
+[apple, banana]
+[apple, banana]
 ```
 
-**Mechanism**: `items` is a `static` field — shared across all calls to `add`. Each call mutates the same list. This is the Java equivalent of Python's mutable-default-argument gotcha. The same instance is mutated and returned every time.
+**Mechanism**: `items` is an instance field, but its default initialiser `= DEFAULT_ITEMS` doesn't create a fresh list — it **aliases** every new `Cart`'s `items` to the single static list. Each constructor copies the same reference into `this.items`. `a.add` and `b.add` both mutate that one underlying list.
 
-**Fix**: avoid shared mutable static state. If a method needs a per-call list, allocate one inside the method:
+The distractor: instance fields *look* per-instance, but a default initialiser runs the right-hand side once per object — and if the RHS is a shared reference, every instance shares it. Same pitfall as a `Set<>` default in a Python class.
+
+**Fix**: initialise to a fresh list per instance.
 ```java
-public static List<Integer> add(Integer x) {
-    List<Integer> result = new ArrayList<>();
-    result.add(x);
-    return result;
-}
+private List<String> items = new ArrayList<>();
 ```
-Or, if the registry behavior is intentional, return a defensive copy: `return new ArrayList<>(items);`
+Or, if `DEFAULT_ITEMS` is meant as a *template*, copy it:
+```java
+private List<String> items = new ArrayList<>(DEFAULT_ITEMS);
+```
 
 ---
 
 ## DBG-02 Solution
 
-**Output:**
+**Compiles?** Yes. **Output:**
 ```
-true
 false
 true
+true
+true
 ```
 
-**Mechanism**: Java caches `Integer` objects for values `-128` to `127`. When you autobox `127`, both `a` and `b` reference the same cached `Integer`, so `==` (reference comparison) returns `true`. `128` is outside the cache; each autoboxing creates a new `Integer`, so `c == d` is `false`. `equals` always compares values, so it's `true`.
+**Mechanism**:
+- `a == b` (1000): outside the `Integer` cache (`-128..127`), each autobox is a fresh `Integer` — different references → `false`.
+- `c == d` (100): inside the cache — both refer to the same pooled `Integer` → `true`.
+- `c == e`: `Integer.valueOf(100)` uses the same cache → same reference as `c` → `true`.
+- `a == x + 900`: this is the trap. `x + 900` is a **primitive** `int`. When `==` has one primitive operand, the other side is **unboxed**. So `a.intValue() == 1000` → `true`.
 
-**Rule**: never use `==` to compare `Integer` objects. Always `.equals()` (or unbox with `intValue()`).
+**Rule**: `==` on `Integer`-`Integer` is reference comparison (governed by the cache). `==` on `Integer`-`int` unboxes — it becomes value comparison. Always `.equals()` for boxed types if you mean values; let unboxing speak for itself when one side is primitive.
 
 ---
 
 ## DBG-03 Solution
 
-**Output:**
+**Compiles?** Yes. **Output:**
 ```
 true
 false
@@ -110,323 +115,409 @@ true
 true
 ```
 
-**Mechanism**: String literals (`"hello"`) are interned in the **string pool**. Two literals with the same content share a reference, so `x == y` is `true`. `new String("hello")` allocates a fresh object on the heap, so `x == z` is `false`. `equals` compares values: `true`. `intern()` returns the canonical pooled reference, so `x == z.intern()` is `true`.
+**Mechanism**:
+- `a == b`: `"hel" + "lo"` is a **compile-time constant expression**. The compiler folds it to `"hello"` and the result is interned into the string pool — same reference as `a` → `true`.
+- `a == d`: `c + "lo"` is a **runtime** concatenation (because `c` is a non-final local variable). It compiles to `new StringBuilder().append(c).append("lo").toString()`, which returns a fresh, un-interned `String` → `false`.
+- `a == f`: `e` is declared `final` and initialised with a literal, so it's a **compile-time constant**. The compiler folds `e + "lo"` to `"hello"` and interns it → same reference → `true`.
+- `a == d.intern()`: `intern()` returns the canonical pooled reference for that value → `true`.
 
-This is the Java equivalent of Python's `is` vs `==`.
-
-**Rule**: always use `.equals()` to compare strings.
+**Rule**: constant folding (JLS §15.28) only happens for compile-time constant expressions. `final` on a local variable initialised with a literal qualifies; a plain local does not. This is the answer to "why does `final` sometimes change behaviour" beyond the obvious immutability story.
 
 ---
 
 ## DBG-04 Solution
 
-**Output**: throws `NullPointerException` on the `int bananaCount = counts.get("banana");` line.
-
-**Mechanism**: `Map.get` returns `null` when the key is missing. The compiler tries to **auto-unbox** `null` into `int`, which calls `null.intValue()` — that throws NPE.
-
-**Fix idiomatically**:
-```java
-int bananaCount = counts.getOrDefault("banana", 0);
+**Compiles?** Yes. **Output:**
 ```
+1
+```
+then throws `java.lang.NullPointerException` on `(k, v) -> v + 1`.
+
+**Mechanism**:
+- `computeIfAbsent("apple", k -> 1)`: key missing → stores 1.
+- `computeIfAbsent("apple", k -> 5)`: key **already present** → mapping function is **not called**, value stays 1. (`computeIfAbsent` only fires when the key is absent.)
+- `compute("banana", (k, v) -> v + 1)`: key missing → `v` is `null`. The expression `v + 1` auto-unboxes `null` to call `null.intValue()` → `NullPointerException`.
+
+**Fixes**:
+- To always write: `put` or `merge(key, 1, Integer::sum)`.
+- To safely increment-or-init: `counts.merge("banana", 1, Integer::sum)` — handles the null case for you.
+
+**Mental model**: `computeIfAbsent` = "fill the hole if empty", never overwrite. `compute` = "rewrite from current value", and current value can be `null` if missing.
 
 ---
 
 ## DBG-05 Solution
 
-**Output:**
-```
-Result: 53
-Result: 8
-8 items
-```
+**Compiles?** Yes. **Output:** `35534`
 
-**Mechanism**: `+` is **left-associative**. In line 1, `"Result: " + 5` evaluates first to the string `"Result: 5"`, then `+ 3` concatenates `"3"` giving `"Result: 53"`. Parentheses in line 2 force `5 + 3` (integer addition) to evaluate first, then concat. In line 3, the leftmost `5 + 3` is integer addition (both operands are int), then `+ " items"` triggers concat.
+**Walkthrough** (each `+=` evaluated left-to-right):
+1. `s = ""`.
+2. `s += 1 + 2`: RHS is `int + int = 3`, then `s = "" + 3 = "3"`.
+3. `s += '3' + 4`: **no `String` operand**, so `'3'` is promoted to `int 51`, then `51 + 4 = 55`, then `s = "3" + 55 = "355"`.
+4. `s += "" + '3' + 4`: left-to-right with a `String` seed — `"" + '3'` is `String + char` → `"3"` (the char prints as `'3'`, not its code), then `"3" + 4` → `"34"`. So `s = "355" + "34" = "35534"`.
 
-**Rule**: when mixing strings and numbers in `+`, group with parentheses to make intent explicit.
+**Rule**: in a chain of `+`, the moment any operand is a `String`, subsequent `+`s become concatenation. Before that point, `char` participates in **integer arithmetic**, not string composition. Parenthesise if you ever feel uncertain.
 
 ---
 
 ## DBG-06 Solution
 
-**Output**: line 1 prints `Name: Alice, Age: 30`. Line 2 throws `IllegalFormatConversionException` (specifically: `IllegalFormatConversionException: d != java.lang.String`).
-
-**Mechanism**: `%d` requires an `Integer` (or compatible primitive). Passing a `String` violates the format specifier contract.
-
-**Fix**: pass the right types, or use `%s` for everything if you don't care about formatting:
-```java
-System.out.printf("Name: %s, Age: %s%n", name, "30");
+**Compiles?** Yes. **Output:**
 ```
+1,000,000
+hello world
+```
+then throws `java.util.IllegalFormatConversionException: f != java.lang.Integer`
+(the last line never runs, but if it did it would throw `java.util.MissingFormatArgumentException`).
+
+**Mechanism**:
+- `%,d` — `,` is the grouping flag for decimals; with US locale prints `1,000,000`.
+- `%2$s %1$s` — `n$` is the **positional** argument index (1-based), so the second arg goes first.
+- `%.3f` requires `float`/`double`/`BigDecimal`; passing `int 1` throws `IllegalFormatConversionException`.
+- `%d %s` with one argument — printf throws `MissingFormatArgumentException` when it runs out of args.
+
+**Rule for the interviewer**: name the *exact* class. The format-mismatch family includes `IllegalFormatConversionException` (wrong type), `MissingFormatArgumentException` (too few args), and `UnknownFormatConversionException` (e.g. `%q`). They're distinct.
 
 ---
 
 ## DBG-07 Solution
 
-**Output**: throws `java.util.ConcurrentModificationException` from the iterator's `next()` call.
+**Compiles?** Yes. **Output:**
+```
+[1, 3, 5]
+```
+then throws `java.util.ConcurrentModificationException`.
 
-**Mechanism**: Enhanced for-loop uses an `Iterator` under the hood. `ArrayList`'s iterator tracks a `modCount`; calling `nums.remove(n)` increments `modCount` without going through the iterator. On the next `iterator.next()` call, the iterator detects the mismatch and throws.
+**Mechanism**:
+- `removeIf` on `ArrayList` is implemented to update `modCount` and the cursor *together*, so it's safe — that's the false-confidence trap. Output `[1, 3, 5]` looks reassuring.
+- The second block iterates `m.keySet()` (a *view* over the map). Calling `m.remove(k)` modifies the map's `modCount` while the keyset iterator is active. The iterator's next `hasNext()` / `next()` detects the modCount mismatch and throws **`java.util.ConcurrentModificationException`** — the same class for both `ArrayList` and `HashMap`, both packaged as `java.util.ConcurrentModificationException`.
 
-**Fixes** (any of):
-1. **`Iterator.remove()`** — manual iterator, use its own remove method:
-```java
-Iterator<Integer> it = nums.iterator();
-while (it.hasNext()) {
-    if (it.next() % 2 == 0) it.remove();
-}
-```
-2. **`removeIf`** (Java 8+):
-```java
-nums.removeIf(n -> n % 2 == 0);
-```
-3. **Iterate a copy**:
-```java
-for (Integer n : new ArrayList<>(nums)) {
-    if (n % 2 == 0) nums.remove(n);
-}
-```
+**Fix for the map block** (any of):
+- `m.values().removeIf(v -> v % 2 == 0)` — values view *does* support concurrent-safe removeIf.
+- `m.entrySet().removeIf(e -> e.getValue() % 2 == 0)`.
+- Iterate `new ArrayList<>(m.keySet())` so the iterator is over a copy.
 
 ---
 
 ## DBG-08 Solution
 
-**Output (with `snapshot`):** `0 1 2 `.
+**Compiles?** **No.** The line `Runnable total = () -> System.out.println(sum);` fails to compile with *"local variables referenced from a lambda expression must be final or effectively final"*.
 
-**Without `snapshot`** (i.e., capturing `i` directly): the code wouldn't compile. Compile error: *"local variables referenced from a lambda expression must be final or effectively final"*.
+**Mechanism**:
+- The **first** loop captures `n`, the enhanced-for variable. In an enhanced-for loop, the loop variable is **re-declared on each iteration** — each iteration gets a fresh, effectively final `n`. So each lambda captures its own value. (If you ran the first loop in isolation it would print `1 2 3 `.)
+- The **second** loop uses `sum` as an accumulator: `sum += n` reassigns it, so `sum` is not effectively final. The lambda capturing `sum` fails to compile.
 
-**Mechanism**: Java requires lambda-captured local variables to be effectively final. The loop variable `i` is reassigned each iteration, so it's not effectively final. By assigning `int snapshot = i` inside the loop body, you create a new local each iteration that IS effectively final. This is Java's safer answer to Python's late-binding-closure gotcha — Java catches the bug at compile time.
+**Rule**: enhanced-for variables ARE effectively final per iteration; `i` in a classical `for (int i = 0; …; i++)` is NOT (it's reassigned). And any local you write to after declaring it is not effectively final, regardless of loop. Use a `final int[] holder = {0};` or `AtomicInteger` if you really must close over a running total.
 
 ---
 
 ## DBG-09 Solution
 
-**Output:**
+**Compiles?** Yes. **Output:**
 ```
-Open A
-Open B
-Use both
-Close B
-Close A
+open A
+open bomb
+close A
+caught: ctor
 ```
 
-**Mechanism**: try-with-resources closes resources **in reverse declaration order** — last opened, first closed. This matches stack-based scoping.
+**Mechanism**:
+- `R("A")` constructs successfully, prints `open A`. `a` is now assigned.
+- `Bomb()` prints `open bomb`, then **throws in its constructor**. Because the constructor did not complete, `b` was **never assigned** — try-with-resources only closes resources whose declaration completed normally.
+- `R("C")` is never reached.
+- The runtime then closes already-assigned resources in reverse order: only `a` qualifies → `close A`.
+- The exception propagates to `catch`, which prints `caught: ctor`.
 
-**If `b.close()` throws while the try block is also throwing**: the original exception propagates and the close exception becomes a **suppressed exception** attached to it (accessible via `Throwable.getSuppressed()`). The original exception "wins."
+**Rule (interview phrasing)**: try-with-resources closes resources in **reverse declaration order**, but only those that were **successfully constructed and assigned**. A resource whose constructor throws is not closed — there's no live reference for the runtime to call `close` on. The original exception propagates; if any of the `close()` calls *also* throw, those become **suppressed exceptions** on the original (`Throwable.getSuppressed()`).
 
 ---
 
 ## DBG-10 Solution
 
-**Output:**
+**Compiles?** Yes. **Output:**
 ```
-2
+0
 99
 ```
 
-**Mechanism**: a `return` (or `throw`) in a `finally` block **overrides** any pending return or exception from the `try`. In `compute()`, the `try` returns 1 but the `finally` returns 2, so 2 wins. In `compute2()`, the try throws but the finally's `return 99` swallows the exception and the method returns 99.
+**Mechanism**:
+- In `a()`, `return x` evaluates `x` to the value **0** and stores it in the return slot. The `finally` block runs `x = 99`, but that mutates the local variable, not the already-snapshotted return value. Result: 0.
+- In `b()`, `return arr` evaluates to the **reference** to the array and stores that reference in the return slot. The `finally` block writes `arr[0] = 99` through the same reference. The caller, holding the same reference, sees `arr[0] == 99`.
 
-**Why anti-pattern**: it silently discards exceptions and pending returns, making debugging miserable. **Never `return` from a `finally` block.**
+**Rule**: `return expr` evaluates `expr` to a value *before* `finally` runs. For primitives that means the value is frozen; for references the reference is frozen, but **whatever the reference points to can still be mutated by `finally`**. Defensive-copy at return time if you need true isolation.
 
 ---
 
 ## DBG-11 Solution
 
-**Output:**
+**Compiles?** Yes. **Output:**
 ```
-two
-three
-other
+A
+BC
+C
+F
 ```
 
-**Mechanism**: classic **switch fall-through**. Without `break`, after the matching case (`case 2`) executes, control falls through to subsequent cases, including `default`.
+**Mechanism**: classic switch fall-through, but the trap is that **stacked labels are not the bug**.
+- `grade(95)`: `score/10 == 9` → labels `case 10:` and `case 9:` both target the same body. Append `"A"`, then `break` → `"A"`.
+- `grade(85)`: lands in `case 8:`, appends `"B"`, **no break** → falls through to `case 7:`, appends `"C"`, then `break` → `"BC"`. This is the bug.
+- `grade(75)`: lands in `case 7:`, appends `"C"`, breaks → `"C"`.
+- `grade(55)`: no case matches → `default` → `"F"`.
 
-**Java 14+ arrow form** prevents this by design:
-```java
-switch (x) {
-    case 1 -> System.out.println("one");
-    case 2 -> System.out.println("two");
-    case 3 -> System.out.println("three");
-    default -> System.out.println("other");
-}
-```
-Each arrow case is independent — no fall-through possible.
+**Rule**: stacked labels (`case 10: case 9:`) deliberately share a body and are idiomatic. Fall-through to a *different* labelled body (case 8 → case 7) is almost always a bug. Java 14+'s arrow `case x ->` syntax forbids implicit fall-through entirely; older `case x:` syntax does not. Karat-style tip: if you ever need real fall-through with arrow form, list multiple labels comma-separated: `case 8, 7 -> { … }`.
 
 ---
 
 ## DBG-12 Solution
 
-**Output:** `2.0 2.5 2.5`
+**Compiles?** Yes. **Output:**
+```
+-2147483648
+2147483648
+-2147483648
+0.5
+1.0
+```
 
-**Mechanism**: in `r1`, `a / b` is **integer division** because both operands are `int` — result is `2`, then promoted to `double` giving `2.0`. The cast in `r2` converts `a` to `double` first, so the division is `double / int`, which promotes to `double / double` and gives `2.5`. Same in `r3` with `b` cast.
+**Mechanism**:
+- `a`: `Integer.MAX_VALUE + 1` is `int + int` → silently **overflows** to `Integer.MIN_VALUE` (`-2147483648`).
+- `b`: `Integer.MAX_VALUE + 1L` is `int + long` → operand widening before addition. Computed as `long`, no overflow → `2147483648`.
+- `c`: looks identical to `b` because the result type is `long`, but the RHS `Integer.MAX_VALUE + 1` is `int + int` — it overflows to `int MIN_VALUE` first, and *then* gets widened to `long`. Widening preserves the negative value: still `-2147483648`. The destination type doesn't influence the arithmetic type.
+- `d`: `1 / 2` is **integer division** → `0`, then `0 + 0.5 = 0.5`.
+- `e`: `1 / 2.0` is `int / double` → `0.5`, then `+ 0.5 = 1.0`.
 
-**Rule**: cast at least one operand to `double` *before* division, or arithmetic happens in integer space.
+**Rule**: arithmetic happens in the type of the operands, **not** the destination. Either promote an operand (`1L`, `2.0`) before the operation, or use `Math.addExact` to catch overflow.
 
 ---
 
 ## DBG-13 Solution
 
-**Output:**
+**Compiles?** Yes. **Output:**
 ```
-0.30000000000000004
 false
 true
+true
+false
 ```
 
-**Mechanism**: doubles use IEEE 754 binary floating-point. Decimals like `0.1` and `0.2` can't be represented exactly in binary, so their sum has a tiny error. `==` is exact, so it returns `false`.
+**Mechanism**:
+- `0.0 / 0.0` is `NaN`. **NaN compares unequal to everything, including itself.** So `a == a` is `false` and `a != a` is `true` (this is the canonical way to test for NaN pre-`Double.isNaN`).
+- `1.0 / 0.0` is `Double.POSITIVE_INFINITY`. Infinity is greater than any finite double, including `MAX_VALUE` → `true`.
+- `new BigDecimal(0.1)` constructs from the *imprecise binary representation* of 0.1, giving `0.1000000000000000055511151231257827021181583404541015625` with scale 55. `new BigDecimal("0.1")` constructs exactly 0.1 with scale 1. `BigDecimal.equals` checks both **value and scale** — these differ on both counts → `false`.
 
-**Correct comparison**: `Math.abs(a - b) < epsilon` for some small epsilon. For financial calculations, use `BigDecimal` (constructor with `String`, not `double`).
+**Rules**:
+- For NaN, use `Double.isNaN(x)`. Never `x == Double.NaN`.
+- For BigDecimal value-only equality (ignoring scale), use `a.compareTo(b) == 0`. Use `new BigDecimal(String)`, never `new BigDecimal(double)`, for money.
 
 ---
 
 ## DBG-14 Solution
 
-**Output:**
+**Compiles?** Yes. **Output:**
 ```
-original: [[1, 2, 99], [3, 4]]
-shallow:  [[1, 2, 99], [3, 4], [5, 6]]
+99
+2
 ```
+then throws `java.lang.UnsupportedOperationException` on `copy.add(new int[]{5, 6});`.
 
-**Mechanism**: `new ArrayList<>(original)` is a **shallow copy** — it creates a new outer list, but each element of the outer list is a reference to the same inner list as in `original`. So:
-- `shallow.get(0).add(99)` mutates the inner list — visible in both.
-- `shallow.add(...)` adds to the new outer list — not visible in `original`.
+**Mechanism**:
+- `List.copyOf(original)` (Java 10+) returns an **unmodifiable** `List` containing the *same element references* as `original`. The outer list is independent and immutable; the inner arrays are shared.
+- `copy.get(0)[0] = 99` mutates the underlying `int[]` — both `original.get(0)` and `copy.get(0)` see 99, because they're the same array.
+- `copy.size()` is `2` — the unmodifiable copy reflects the snapshot taken at copy time.
+- `copy.add(...)` throws `UnsupportedOperationException` because `List.copyOf` returns an unmodifiable list. So `"unreachable"` is never printed.
 
-**Deep copy**: copy each inner list too:
-```java
-List<List<Integer>> deep = original.stream()
-    .map(ArrayList::new)
-    .collect(Collectors.toList());
-```
+**Rule**: `List.copyOf`, `Collectors.toUnmodifiableList`, `List.of` all return *shallow* unmodifiable lists — the structure is frozen, the contents are not. For deep immutability you must also use immutable element types (or copy each element manually).
 
 ---
 
 ## DBG-15 Solution
 
-**Output:** `[99, 2, 3]`, then throws `UnsupportedOperationException` on `list.add(4)`.
-
-**Mechanism**: `Arrays.asList(1, 2, 3)` returns a **fixed-size view** backed by the original varargs array. `set` works because it modifies an existing slot. `add` would require resizing — not supported.
-
-**Fix**: wrap in a real `ArrayList`:
-```java
-List<Integer> list = new ArrayList<>(Arrays.asList(1, 2, 3));
+**Compiles?** Yes. **Output:**
+```
+1
+3
+99
 ```
 
-Note: `List.of(1, 2, 3)` (Java 9+) is fully **immutable** — neither `set` nor `add` works.
+**Mechanism**:
+- `Arrays.asList(int[] arr)`: `asList` takes `T... a`. `int[]` is a single object (primitive arrays aren't `Object[]`), so varargs treats the entire array as **one element**. The result is `List<int[]>` of size **1** containing the `arr` reference. `a.get(0).length` is the underlying array's length, `3`.
+- `Arrays.asList(Integer[] boxed)`: `Integer[]` *is* an `Object[]`, so varargs expands it — you get a `List<Integer>` of size 3 **backed by the same array**. Mutating `boxed[0] = 99` updates the backing storage, so `b.get(0)` returns 99.
+
+**Rules**:
+- Never call `Arrays.asList` on a primitive array if you wanted the elements as a list. Use `IntStream.of(arr).boxed().toList()` or `Arrays.stream(arr).boxed().toList()` (Java 16+).
+- `Arrays.asList(Integer[])` is a **live view** over the array. Mutate either side, the other sees it. Wrap in `new ArrayList<>(...)` for a detached copy.
 
 ---
 
 ## DBG-16 Solution
 
-**Output:**
+**Compiles?** Yes. **Output:**
 ```
+animal
 generic
-bark
+animal says generic
 ```
 
-**Mechanism**: static methods are **hidden**, not **overridden**. Static method calls are resolved at **compile time** based on the **declared (static) type** of the variable, not the runtime type. `a` is declared as `Animal`, so `a.sound()` calls `Animal.sound()`. `d` is declared as `Dog`, so `d.sound()` calls `Dog.sound()`.
+**Mechanism**: two distinct hiding rules collide.
+- `a.kind` — **field access is resolved at compile time** by the *declared* type of the reference. `a` is declared `Animal`, so this reads `Animal.kind` ("animal"), not the `Dog.kind` that hides it on the runtime object. Fields are not polymorphic.
+- `a.sound()` — **static methods are resolved at compile time** by the declared type. `Animal.sound()` returns "generic". The fact that calling `a.sound()` *looks* like a virtual call is the whole problem: never call statics through a reference.
+- `a.describe()` — `describe()` is a real instance method, dispatched to `Animal.describe()` (Dog didn't override it). Inside that method, the `kind` and `sound()` references are resolved against the **declaring class (`Animal`)** at compile time — so they bind to `Animal.kind` and `Animal.sound()`, not the Dog versions, even though `this` is a `Dog`. Result: "animal says generic".
 
-**Rule**: never call static methods on instance variables — it misleadingly looks polymorphic. Always call them on the class: `Animal.sound()`.
+**Rule**: **field hiding** and **static method hiding** are not overriding. Both are resolved against the static (compile-time) type. Only **instance method invocation** uses runtime dispatch. Calling a static through an instance reference is a code-smell that the IDE will warn about.
 
 ---
 
 ## DBG-17 Solution
 
-**Output:**
+**Compiles?** Yes. **Output:**
 ```
+[]
 [a, b, c]
-[a, , b]
-[a]
-[a, , ]
+[, a, , b]
+[, a, , b, ]
 ```
 
-**Mechanism**: `String.split(regex)` is shorthand for `split(regex, 0)`. With limit `0` (default), **trailing empty strings are removed** from the result. With limit `-1`, no removal — all matches preserved. Embedded empties (between two delimiters) are always preserved.
+**Mechanism**:
+- `"a.b.c".split(".")`: the regex `.` matches **any single character**, so every character is a delimiter. Between every pair of delimiters is the empty string, giving `["", "", "", "", "", ""]`. With the default limit `0`, **all trailing empty strings are removed**, collapsing to `[]`. Most-surprising result in the file.
+- `"a.b.c".split("\\.")`: escape the regex metacharacter, splitting on literal dots → `[a, b, c]`.
+- `",a,,b,".split(",")`: produces `["", "a", "", "b", ""]`, then default-limit trims trailing empties → `[, a, , b]`. **Leading empties are preserved**, only trailing ones are trimmed.
+- `",a,,b,".split(",", -1)`: negative limit → no trimming → `[, a, , b, ]`.
 
-**Rule**: when round-tripping data through split/join, use `split(regex, -1)` to preserve trailing empties.
+**Rules**:
+- `split` takes a **regex**, not a literal. Escape `.`, `|`, `(`, `)`, `+`, `*`, `?`, `^`, `$`, `[`, `]`, `{`, `}`, `\`.
+- Default limit `0` trims trailing empties only. Use limit `-1` for fidelity (e.g. when round-tripping through join).
+- For literal delimiters, `Pattern.quote(",")` or use `Splitter` from Guava if available.
 
 ---
 
 ## DBG-18 Solution
 
-**Output:** `56 56`
+**Compiles?** Yes. **Output:**
+```
+3
+```
+then throws `java.lang.IllegalStateException: stream has already been operated upon or closed`.
 
-**Mechanism**: the stream pipeline filters even numbers (2, 4, 6), maps each to its square (4, 16, 36), and sums them: 4+16+36 = 56. The for-loop is the equivalent imperative version.
+**Mechanism**: a `Stream` is a **single-use** pipeline. Calling any terminal operation (`count()`, `sum()`, `forEach`, `collect`, …) marks the stream as consumed. The second terminal call on the same stream throws `IllegalStateException` — note: not a checked exception, not `NoSuchElementException`, the exact class is `java.lang.IllegalStateException`.
 
-**Stream pipeline operations by category:**
-- `filter(Predicate)` — intermediate, lazy
-- `mapToInt(ToIntFunction)` — intermediate, returns IntStream
-- `sum()` — terminal, eager (triggers evaluation)
+**Fixes**:
+- If you might consume the data twice, materialise it first: `List<Integer> nums = …; nums.stream()….count(); nums.stream()….sum();`.
+- Or use a `Supplier<Stream<T>>` that returns a fresh stream each call.
+
+**Rule**: streams are not collections. A stream is closer to an iterator — you traverse once, that's it. Don't store streams in fields, don't return streams from public APIs unless the caller expects single-use semantics.
 
 ---
 
 ## DBG-19 Solution
 
-**Three commented lines and why each fails:**
+**Compiles?** **No.** Compile error on `x = 2;` — *"variable x might already have been assigned"*.
 
-1. `CONSTANT = 100;` — fails to compile. `final` variables can't be reassigned: *"cannot assign a value to final variable CONSTANT."*
-2. `class IceCold extends Frozen {}` — fails to compile. `final` class can't be subclassed: *"cannot inherit from final Frozen."*
-3. `(override doIt() in subclass)` — fails to compile. `final` method can't be overridden: *"doIt() in Subclass cannot override doIt() in FinalThreeWays — overridden method is final."*
+**Mechanism**: `final` fields must be **definitely assigned exactly once** by the time the constructor finishes (JLS §16). After `x = 1;`, the compiler knows `x` is definitely assigned, so `x = 2;` is a re-assignment attempt — forbidden.
 
-**Why `f.name = "changed"` works**: `final` on the **class** prevents inheritance, not internal state mutation. The field `name` itself is not declared `final`, so it's mutable. To freeze fields, mark them `final` individually or make the class properly immutable.
+If you removed the offending line:
+- `arr = new int[]{1, 2, 3}` is fine — that's the one assignment to `arr`.
+- `h.arr[0] = 99` is fine — `final` on a reference field forbids **reassigning the reference**, not **mutating the referent**. The array's contents are not protected by `final`.
+- Output would be `99`.
+
+**Rules**:
+- `final` on a primitive or wrapper field = the value can never change.
+- `final` on a reference field = the reference can never change, but the object it points to can.
+- For real immutability of contents, use unmodifiable wrappers (`List.copyOf`, `Collections.unmodifiableList`) or genuinely immutable types (`String`, `record` of immutable components).
 
 ---
 
 ## DBG-20 Solution
 
-**Output**: probably `20000`, but **not reliably**. May print 19945, 19987, etc. (Run it 5 times and you'll likely see at least one wrong value.)
+**Compiles?** Yes. **Output (single-threaded):** `42`.
 
-**Mechanism**: `volatile` guarantees **visibility** (each thread sees the latest value of `count`) and **ordering** (`volatile` writes have happens-before semantics with subsequent reads). But `count++` is **read-modify-write**: load count, add 1, store. Three steps. Two threads can both load the same value, both add 1, both store — losing one increment. `volatile` does NOT make compound operations atomic.
+**The bug**: this is the **broken double-checked locking** pattern. The field `instance` is **not `volatile`**. Under concurrent access, the Java Memory Model permits the publishing thread's writes to `instance = new Config()` to be reordered or partially visible: a second thread can observe `instance != null` before observing the writes that initialised `instance.value`. That second thread would read `instance.value == 0` (the default), even though `value` is initialised to 42 in the field declaration.
 
-**Fixes** (any of):
-1. **`AtomicInteger`** with `incrementAndGet()` — lock-free, uses CAS.
-2. **`synchronized`** block around the increment.
-3. **`LongAdder`** for high-contention scenarios — better than AtomicInteger when many threads contend.
+The single-threaded run masks the bug entirely. This is the classic Karat-style trap: the code *looks* correct (double-check, synchronized block, lazy init), and only fails on a multicore JVM under contention — rarely, intermittently, hard to reproduce.
+
+**Fix**:
+```java
+private static volatile Config instance;
+```
+The `volatile` qualifier establishes a happens-before edge: the constructor's writes are guaranteed visible to any thread that subsequently reads a non-null `instance`.
+
+**Alternatives that don't need DCL at all** (often preferred):
+- **Initialisation-on-demand holder idiom**: lazy and thread-safe via the JVM's class-init guarantees.
+  ```java
+  private static class Holder { static final Config INSTANCE = new Config(); }
+  public static Config getInstance() { return Holder.INSTANCE; }
+  ```
+- **Eager static field**: `private static final Config INSTANCE = new Config();` if cheap to construct.
+
+**Interviewer vocabulary**: "happens-before", "publication safety", "partially-constructed object", "JMM reordering."
 
 ---
 
 ## DBG-21 Solution
 
-**Output**: `42`, then three `NumberFormatException`s for `" 42"`, `"42L"`, and `""`.
-
-**Mechanism**: `Integer.parseInt` is strict — no whitespace tolerance, no suffix tolerance, no empty string. Any deviation throws `NumberFormatException`.
-
-**Safer pattern**:
-```java
-int parsed = Integer.parseInt(input.trim());
+**Compiles?** Yes. **Output:**
 ```
-Or for fully defensive parsing:
-```java
-try {
-    return Integer.parseInt(input.trim());
-} catch (NumberFormatException e) {
-    return defaultValue;
-}
+42
+42
 ```
+then throws `java.lang.NumberFormatException` on `Integer.parseInt("0x10")`. Execution stops; the remaining lines never run, but if reached:
+- `Integer.parseInt("ff", 16)` would return `255`.
+- `Integer.parseInt("9999999999")` would throw `NumberFormatException` (value exceeds `Integer.MAX_VALUE`).
+
+**Mechanism**:
+- `"+42"`: `parseInt` explicitly accepts a leading `+` or `-` sign (since Java 7).
+- `"042"`: `parseInt` does **not** treat leading zero as octal — always decimal in radix-10 mode. Returns 42, not 34.
+- `"0x10"`: no hex prefix support. Use `Integer.decode("0x10")` if you want prefix-driven radix detection.
+- `"ff"` with radix 16: explicit radix → 255.
+- `"9999999999"`: numerically valid digits but overflows `int` → `NumberFormatException` (not `ArithmeticException` — parsing diagnoses the overflow).
+
+**Rules**:
+- `Integer.parseInt` is strict on syntax (no whitespace, no underscores, no suffix, no prefix) but accepts a sign.
+- For prefix-driven parsing (`0x`, `0`, `#`), use `Integer.decode`.
+- Always trim untrusted input before parsing, and prefer `Integer.parseInt(s.trim(), 10)` for explicitness.
 
 ---
 
 ## DBG-22 Solution
 
-| Line | Compiles? | Why |
-|---|---|---|
-| `nums.add(4)` | No | `? extends Number` is a **producer** — you can read but not write. Compiler can't verify `4` (Integer) is the same as the unknown `?` type. |
-| `nums.add((Integer) 4)` | No | Same reason. The cast doesn't help; the wildcard restricts writes regardless. |
-| `Number first = nums.get(0)` | Yes | Reading from `? extends Number` gives you `Number` (or subtype), assignable to `Number`. |
-| `sink.add(5)` | Yes | `? super Integer` is a **consumer** — you can write `Integer` (or subtype) to it. The list is *some* supertype of Integer, so adding Integer is safe. |
-| `Integer x = sink.get(0)` | No | Reading from `? super Integer` gives you `Object` (the most you know — could be Number, Object, etc.). Not assignable to `Integer` without cast. |
+**Compiles?** **No.** The first `copy(ints, nums)` call compiles fine; the second call `copy(objs, dest)` fails to type-check.
 
-**Rule**: PECS — **Producer Extends, Consumer Super.** If you only **read** from it, use `? extends T`. If you only **write** to it, use `? super T`.
+**Mechanism**:
+- For `copy(ints, nums)`: `src = List<Integer>` constrains `? extends T` to mean `T :> Integer`; `dst = List<Number>` constrains `? super T` to mean `T <: Number`. The compiler infers `T = Integer` (or `Number`), satisfying both bounds. ✅
+- For `copy(objs, dest)`: `src = List<Object>` requires `T :> Object`, so `T = Object`. `dst = List<Number>` requires `T <: Number`, so `T <: Number`. No type satisfies both `Object <: T` *and* `T <: Number` (other than vacuously). Inference fails → compile error: *"no instance(s) of type variable(s) T exist so that …"*.
+
+**PECS phrasing**: `List<? extends T>` is a **Producer** (you read `T` out). `List<? super T>` is a **Consumer** (you write `T` in). The signature `copy(? extends T src, ? super T dst)` is the canonical PECS pattern. It works when `dst`'s element type is a supertype of `src`'s element type — copying `Integer`s into a `Number` list. It fails when you try to push `Object`s into a `Number` list, because `Object` isn't a `Number`.
+
+**If you wanted the second call to compile**, you'd need `List<? extends Number>` as `src` — but `List<Object>` is not a `List<? extends Number>`, so the API is correctly rejecting an unsafe copy.
 
 ---
 
 ## DBG-23 Solution
 
-**Output:**
+**Compiles?** Yes. **Output:**
 ```
-first
-null   (or sometimes "first" — implementation-dependent)
 1
+null
+null
+true
 ```
 
-**Mechanism**: `HashMap` stores entries in buckets indexed by `key.hashCode() % capacity`. When you `put(key, "first")` with key `[1,2,3]`, it's placed in bucket A. When you mutate the key by adding `4`, the list's `hashCode()` changes — so `map.get(key)` now hashes to bucket B. Bucket B is empty, so it returns `null`. The entry in bucket A is orphaned: it's still there (size is 1), but **unreachable** because no key hashes back to it.
+**Mechanism**: `record Tag(List<String> labels) {}` auto-generates `hashCode` and `equals` from its components — for the `labels` field that means delegating to `List.hashCode` and `List.equals`, both of which depend on **the current contents** of the list.
 
-**Rule**: keys in a `HashMap` should be **effectively immutable** — or at least, their `hashCode()` and `equals()` results must not change after insertion. Common mistake: using `List`, `Set`, or any mutable collection as a key. Use immutable types (`String`, primitive wrappers, `record`, defensive copies).
+- `map.put(t, 1)`: `t.hashCode()` is computed from `["a", "b"]`, placing the entry in bucket A.
+- `map.get(t)`: same hashCode, finds it → returns `1`.
+- `labels.add("c")`: same `Tag` instance, but its components now hash differently (`["a", "b", "c"]`). The entry in the map is still in **bucket A**, but `map.get(t)` now hashes to **bucket B** → looks in the wrong bucket → returns `null`.
+- `map.get(t2)`: `t2` has components `["a", "b", "c"]`, hashes to bucket B — also empty → `null`. (The orphaned entry in bucket A is unreachable by any lookup.)
+- `t.equals(t2)`: both have current components `["a", "b", "c"]` → `true`. (And `t.hashCode() == t2.hashCode()` is also true — so the *invariant* between `equals` and `hashCode` is satisfied *now*, but the **map's invariant** that an entry stays in its bucket is permanently broken.)
+
+**Rule**: a `record` is no protection if its components are mutable. The "keys must be effectively immutable" rule applies to records, sealed classes, custom classes, everything. To make `Tag` safe: take a defensive copy in the canonical constructor.
+```java
+record Tag(List<String> labels) {
+    public Tag {
+        labels = List.copyOf(labels);
+    }
+}
+```
+This freezes the list at construction time. Now mutation of the caller's `labels` doesn't affect the `Tag`.
 
 ---
 
