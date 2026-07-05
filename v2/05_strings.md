@@ -3,6 +3,8 @@
 > [← All topics](./00_INDEX.md) · [📝 Doubts log](./doubts/05_strings_doubts.md) · [← Prev: 04 Exception Handling](./04_exceptions.md) · [Next: 06 Java 8+ →](./06_java8_plus.md)
 >
 > **Priority:** 🟡 High · **Related topics:** [03 OOP](./03_oop_language.md) · [06 Java 8+ (text blocks)](./06_java8_plus.md) · [07 JVM (String pool)](./07_jvm.md) · [02 Collections (hashCode in keys)](./02_collections.md)
+>
+> **Appears in Karat as →** [Phase 3 Q2 — `+` left-to-right with numbers](./Practice/karat-phase3-canonical.md#42-q2--string-concatenation-with-numbers) · [Phase 3 Q4 — intern pool](./Practice/karat-phase3-canonical.md#44-q4---vs-equals--string-pool-and-integer-cache) · [Phase 3 Q5 — `printf`](./Practice/karat-phase3-canonical.md#45-q5--printf-with-wrong-number-of-format-specifiers) · [Phase 3 Q6 — unterminated literal / text blocks](./Practice/karat-phase3-canonical.md#46-q6--unterminated-string-literal)
 
 ## Contents
 

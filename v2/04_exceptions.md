@@ -3,6 +3,8 @@
 > [← All topics](./00_INDEX.md) · [📝 Doubts log](./doubts/04_exceptions_doubts.md) · [← Prev: 03 OOP & Language](./03_oop_language.md) · [Next: 05 Strings →](./05_strings.md)
 >
 > **Priority:** 🟡 High · **Related topics:** [03 OOP](./03_oop_language.md) · [10 Testing](./10_testing.md) · [12 Spring Boot (error handling)](./12_spring_boot.md) · [16 Debugging](./16_debugging.md)
+>
+> **Appears in Karat as →** [Phase 2 §4.1 checked/unchecked](./Practice/karat-phase2-quickfire.md#41-checked-vs-unchecked-exceptions) · [Phase 2 §4.9 try-with-resources](./Practice/karat-phase2-quickfire.md#49-try-with-resources) · [Phase 3 Q5 — `MissingFormatArgumentException`](./Practice/karat-phase3-canonical.md#45-q5--printf-with-wrong-number-of-format-specifiers)
 
 ## Contents
 

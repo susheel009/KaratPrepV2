@@ -2,6 +2,24 @@
 
 > **Purpose:** 100% coverage of Java fundamentals, Spring basics, and Kafka basics for Karat screening.
 
+> **🔴 Start here:** [00_INTERVIEW_STRUCTURE.md](./00_INTERVIEW_STRUCTURE.md) — the 4 phases (Intro / Quick-fire / Debugging / Multi-class), timing, and per-phase strategy.
+
+## Karat Practice — canonical material (highest signal)
+
+The exact questions reported from the Citi Karat workbook, in the 9-section study-file template. Do these first.
+
+| File | Purpose | Link |
+|------|---------|:----:|
+| **Interview Structure** | 4 phases, timing, day-before checklist | [📖 Open](./00_INTERVIEW_STRUCTURE.md) |
+| **Phase 2 — Quick-fire drill** | 10 canonical concept Qs (checked/unchecked, PECS, `final`, threading, `==`/equals, …) | [📖 Open](./Practice/karat-phase2-quickfire.md) |
+| **Phase 3 — Canonical 10 snippets** | The 10 exact single-class predict/find/fix questions | [📖 Open](./Practice/karat-phase3-canonical.md) |
+| **Phase 4 — Canonical 3 problems** | Obstacle Course (5 parts), Gym Membership (3 parts), Highway Toll Log (3 parts) | [📖 Open](./Practice/karat-phase4-canonical.md) |
+| **All canonical solutions** | Phase 3 Q1–Q10 + Phase 4 P1–P3 workbook answers | [📖 Open](./Practice/karat-solutions.md) |
+
+Supplementary drills (33 look-alike problems — 23 debugging + 10 ladder) live in the same Practice folder; see [`Practice/karat-practice-INDEX.md`](./Practice/karat-practice-INDEX.md).
+
+---
+
 ## File structure (rewritten files)
 
 Each rewritten topic file follows this incremental order so you build intuition before code:

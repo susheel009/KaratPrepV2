@@ -1,6 +1,11 @@
 # Karat Java Practice — Solutions
 
-Solutions to the 20 debugging problems and 10 ladder problems. **Don't read this until you've attempted the problem.**
+Solutions in two tiers:
+
+- **Tier 1 (canonical)** — [Phase 3 Q1–Q10](#phase-3-canonical-solutions-q1q10) and [Phase 4 P1–P3](#phase-4-canonical-solutions-p1p3), reproduced verbatim from the workbook.
+- **Tier 2 (supplementary)** — 23 debugging problems (DBG-01…DBG-23) and 10 ladder problems (LADDER-01…LADDER-10).
+
+**Don't read this until you've attempted the problem.**
 
 For debugging problems, each solution gives:
 - **Output** (what the code prints, or what exception is thrown)
@@ -8,7 +13,7 @@ For debugging problems, each solution gives:
 - **Exact exception class** where applicable
 - **Fix pattern**
 
-For ladder problems, each solution gives:
+For ladder / multi-class problems, each solution gives:
 - **Bug location** (which line/method)
 - **Root cause** (what was logically wrong)
 - **Fix** (the corrected method)
@@ -17,7 +22,28 @@ For ladder problems, each solution gives:
 
 ## Index
 
-### Debugging Solutions
+### Phase 3 Canonical Solutions (Q1–Q10)
+| # | Title | Quick answer |
+|---|---|---|
+| [Q1](#q1-solution) | Shared static list | `[10]` / `[10, 11]` / `[10, 11, 12]` — static field mutated per call |
+| [Q2](#q2-solution) | String + int left-to-right | `User: Alice, Age: 30` / `Age: 12` / `Age: 3` |
+| [Q3](#q3-solution) | Lambda + non-final loop var | **Compile error** — effectively-final violation |
+| [Q4](#q4-solution) | `==` vs `.equals()` + pool + cache | `true / false / true / true / false / true` |
+| [Q5](#q5-solution) | `printf` too few args | `MissingFormatArgumentException` at runtime |
+| [Q6](#q6-solution) | Unterminated string literal | **Compile error** — lexer terminates at inner `"` |
+| [Q7](#q7-solution) | Primitive vs reference assignment | `15` / `5` / `[1, 2, 3]` |
+| [Q8](#q8-solution) | For-loop → `IntStream` | `IntStream.range(0,10).filter(...).mapToObj(...).toList()` |
+| [Q9](#q9-solution) | Captured mutation vs reassignment | (a) legal; (b) **compile error** |
+| [Q10](#q10-solution) | `int++` race condition | Non-deterministic <200 000; fix: `synchronized` / `AtomicInteger` / `ReentrantLock` |
+
+### Phase 4 Canonical Solutions (P1–P3)
+| # | Title | Bug (Part 1) | Extension (Part 2) | Follow-up (Part 3+) |
+|---|---|---|---|---|
+| [P1](#p1-solution--obstacle-course) | Obstacle Course | `personalBest` doesn't filter `.complete` | `bestOfBests` — per-index min across runs | Monte-Carlo `chanceOfPersonalBest` (10 000 trials, ±0.02); optimise; `Clock` injection |
+| [P2](#p2-solution--gym-membership) | Gym Membership | Paid-count filters only GOLD, missing SILVER; divide-by-zero | `WorkoutSession` recorder via `computeIfAbsent` | Average session minutes via `IntStream.average()` |
+| [P3](#p3-solution--highway-toll-log) | Highway Toll Log | (Part 1 = read `LogEntry` parser) | `countJourneys` — per-plate state machine | Per-plate counts; avg duration; longest journey; validate; streaming |
+
+### Debugging Solutions (supplementary)
 | # | Title | Quick answer |
 |---|---|---|
 | [DBG-01](#dbg-01-solution) | Default Field Aliases Static | Both carts share `DEFAULT_ITEMS` — same list reference |
@@ -57,6 +83,425 @@ For ladder problems, each solution gives:
 | [LADDER-08](#ladder-08-solution) | Returned events.size() unconditionally | filter completed + groupingBy genre |
 | [LADDER-09](#ladder-09-solution) | Didn't filter for POSTED status | filter POSTED + DEBIT, groupingBy category |
 | [LADDER-10](#ladder-10-solution) | Didn't filter cancelled bookings | groupingBy room + Monte Carlo simulation |
+
+---
+
+# Phase 3 Canonical Solutions (Q1–Q10)
+
+These are the workbook's own answers for the 10 exact snippets in [`karat-phase3-canonical.md`](karat-phase3-canonical.md).
+
+## Q1 Solution
+
+**Compiles?** Yes. **Output:**
+```
+[10]
+[10, 11]
+[10, 11, 12]
+```
+**Mechanism.** `LL` is a static field — one instance shared across every call to `getValue`. Each call mutates and returns the same `ArrayList`. `final` locks the *reference*, not the *referent* — it does not prevent `add`.
+
+**Fix (per intent).** Either return a defensive copy each call (`return new ArrayList<>(List.of(a));`) or make it a per-instance field (drop `static`).
+
+**Cross-link.** [`02_collections.md`](../02_collections.md), [`03_oop_language.md`](../03_oop_language.md).
+
+---
+
+## Q2 Solution
+
+**Compiles?** Yes. **Output:**
+```
+User: Alice, Age: 30
+Age: 12
+Age: 3
+```
+**Mechanism.** `+` is left-associative. Once the left operand is a `String`, the right operand is converted via `String.valueOf` and concatenated. `"Age: " + 1` → `"Age: 1"`, then `+ 2` → `"Age: 12"`. Parentheses force integer addition first.
+
+**Fix (if arithmetic intended).** Parenthesise the numeric part: `"Age: " + (1 + 2)`.
+
+**Cross-link.** [`05_strings.md`](../05_strings.md).
+
+---
+
+## Q3 Solution
+
+**Compiles?** **No.** Compile error: *"local variables referenced from a lambda expression must be final or effectively final"*.
+
+**Mechanism.** Lambdas capture locals by value and require the local to be *effectively final*. `i` is reassigned each iteration by `i++`.
+
+**Fix.** Copy `i` into a fresh local inside the loop:
+
+```java
+for (int i = 0; i < 3; i++) {
+    final int captured = i;
+    functions.add(() -> captured);
+}
+// prints 0, 1, 2
+```
+
+Each iteration creates a new `captured` local, used only once → effectively final.
+
+**Cross-link.** [`06_java8_plus.md`](../06_java8_plus.md), [`03_oop_language.md`](../03_oop_language.md).
+
+---
+
+## Q4 Solution
+
+**Compiles?** Yes. **Output:**
+```
+(1) true
+(2) false
+(3) true
+(4) true
+(5) false
+(6) true
+```
+**Mechanism.**
+- (1) String literals share the intern pool → same reference.
+- (2) `new String("hello")` allocates fresh → different reference.
+- (3) `.equals` compares content.
+- (4) `Integer` autoboxing caches −128…127 → same reference for 127.
+- (5) 128 is above the cache → fresh objects → different references.
+- (6) `.equals` compares content → equal.
+
+**Fix / rule.** Always use `.equals()` for object content comparison.
+
+**Cross-link.** [`05_strings.md`](../05_strings.md), [`03_oop_language.md`](../03_oop_language.md).
+
+---
+
+## Q5 Solution
+
+**Compiles?** Yes (`printf` is varargs — compiler cannot count specifiers vs args). **Output:** Throws `java.util.MissingFormatArgumentException` at runtime, message `Format specifier '%s'`.
+
+**Mechanism.** `printf` requires one arg per specifier. Two `%s`, one arg → missing at runtime.
+
+**Fix.** Supply the missing arg: `System.out.printf("%s%s abc", "hi", "there");` → `hithere abc`.
+
+**Cross-link.** [`05_strings.md`](../05_strings.md), [`04_exceptions.md`](../04_exceptions.md).
+
+---
+
+## Q6 Solution
+
+**Compiles?** **No.** Compile error.
+
+**Mechanism.** The lexer consumes `"the cat + "` as a complete string literal (terminated at the second `"`). Then it sees `wearing` — an identifier without any operator context → invalid syntax.
+
+**Fix — three options.**
+- Escape inner quotes: `"\"the cat\" + \"wearing the hat\""`.
+- Concatenate: `"the cat " + "wearing the hat"`.
+- Text block (Java 15+): `"""the cat + wearing the hat"""`.
+
+**Cross-link.** [`05_strings.md`](../05_strings.md).
+
+---
+
+## Q7 Solution
+
+**Compiles?** Yes. **Output:**
+```
+15
+5
+[1, 2, 3]
+```
+**Mechanism.**
+- Primitives are copied by value. `int b = a` copies `5` into `b`; changing `a` later does not touch `b`.
+- Objects are reached through references. `List b2 = a2` copies the reference. `a2 = null` clears only one reference; `b2` still references the `ArrayList`, so it is reachable and not GC'd.
+
+**Cross-link.** [`03_oop_language.md`](../03_oop_language.md), [`07_jvm.md`](../07_jvm.md).
+
+---
+
+## Q8 Solution
+
+**Compiles?** Yes. **Idiomatic Java 8+ rewrite:**
+
+```java
+List<Integer> squares = IntStream.range(0, 10)
+    .filter(i -> i % 2 == 0)
+    .mapToObj(i -> i * i)
+    .toList();
+```
+
+**Mechanism.** `IntStream` avoids boxing on the range/filter stages; `mapToObj` boxes only for the final list. `.toList()` (Java 16+) is shorter than `Collectors.toList()` and returns an unmodifiable list.
+
+**Cross-link.** [`06_java8_plus.md`](../06_java8_plus.md), [`02_collections.md`](../02_collections.md).
+
+---
+
+## Q9 Solution
+
+**Compiles?**
+- (a) Yes — `[cookie]`.
+- (b) **No.** Compile error: *"local variables referenced from a lambda expression must be final or effectively final"*.
+
+**Mechanism.** Effectively-final constrains the *variable*, not the *object it references*. Mutation via method call (`x.add(...)`) is not reassignment. Assigning a new `ArrayList` to `cookies` inside the lambda *is* reassignment.
+
+**Fix — if reassignment needed.**
+```java
+AtomicReference<List<String>> ref = new AtomicReference<>(new ArrayList<>());
+Runnable r = () -> ref.set(new ArrayList<>());
+```
+
+**Cross-link.** [`06_java8_plus.md`](../06_java8_plus.md), [`01_concurrency.md`](../01_concurrency.md).
+
+---
+
+## Q10 Solution
+
+**Compiles?** Yes. **Output:** Some non-deterministic value almost always less than `200 000`. Classic **lost-update race**.
+
+**Mechanism.** `value++` compiles to `getfield` → `iadd` → `putfield` — three separate bytecodes. Threads can interleave reads/writes; increments are lost. JMM does not guarantee atomicity of compound operations.
+
+**Fixes — three options.**
+
+```java
+// (1) synchronized method — locks the receiver monitor
+synchronized void inc() { value++; }
+
+// (2) atomic — lock-free CAS under the hood
+AtomicInteger value = new AtomicInteger();
+void inc() { value.incrementAndGet(); }
+
+// (3) explicit lock
+private final Lock lock = new ReentrantLock();
+void inc() {
+    lock.lock();
+    try { value++; } finally { lock.unlock(); }
+}
+```
+
+**Follow-up:** `volatile` alone is NOT enough — visibility yes, atomicity no.
+
+**Cross-link.** [`01_concurrency.md`](../01_concurrency.md), [`07_jvm.md`](../07_jvm.md).
+
+---
+
+# Phase 4 Canonical Solutions (P1–P3)
+
+These are the workbook's own answers for the 3 exact multi-class problems in [`karat-phase4-canonical.md`](karat-phase4-canonical.md).
+
+## P1 Solution — Obstacle Course
+
+### Part 1 — fix `personalBest()`
+
+**Bug.** Missing `.filter(r -> r.complete)` — incomplete Run 4 (13s) beats real PB (17s).
+
+**Fix.**
+```java
+public int personalBest() {
+    return runs.stream()
+        .filter(r -> r.complete)
+        .mapToInt(Run::getRunTime)
+        .min()
+        .orElse(Integer.MAX_VALUE);
+}
+```
+
+**Test.** `assert runCollection.personalBest() == 17;`
+
+### Part 2 — implement `bestOfBests()`
+
+**Contract.** Per-obstacle-index min across all runs (including incomplete that reached that index). Sum.
+
+```java
+public int bestOfBests() {
+    int total = 0;
+    for (int i = 0; i < course.obstacleCount; i++) {
+        int minTime = Integer.MAX_VALUE;
+        for (Run r : runs) {
+            if (i < r.obstacleTimes.size()
+                && r.obstacleTimes.get(i) < minTime) {
+                minTime = r.obstacleTimes.get(i);
+            }
+        }
+        total += minTime;
+    }
+    return total;
+}
+```
+
+**Test.** With workbook sample data: `assert runCollection.bestOfBests() == 15;` (mins per column: 3, 4, 3, 5).
+
+### Part 3 — implement `chanceOfPersonalBest(Run inProgress)`
+
+**Contract.** 10 000 Monte-Carlo trials. Precomputed per-obstacle pool of observed times. Return fraction with `simTime ≤ pb`. Tolerance ±0.02.
+
+```java
+public double chanceOfPersonalBest(Run inProgress) {
+    final int TRIALS = 10_000;
+    final int pb = personalBest();
+    final int done = inProgress.obstacleTimes.size();
+    final int total = course.obstacleCount;
+    final int base = inProgress.getRunTime();
+
+    List<int[]> pool = new ArrayList<>();
+    for (int i = 0; i < total; i++) {
+        List<Integer> pi = new ArrayList<>();
+        for (Run r : runs) {
+            if (i < r.obstacleTimes.size()) pi.add(r.obstacleTimes.get(i));
+        }
+        int[] arr = new int[pi.size()];
+        for (int k = 0; k < arr.length; k++) arr[k] = pi.get(k);
+        pool.add(arr);
+    }
+
+    Random rand = ThreadLocalRandom.current();
+    int hits = 0;
+    for (int t = 0; t < TRIALS; t++) {
+        int simTime = base;
+        for (int i = done; i < total; i++) {
+            int[] arr = pool.get(i);
+            simTime += arr[rand.nextInt(arr.length)];
+        }
+        if (simTime <= pb) hits++;
+    }
+    return (double) hits / TRIALS;
+}
+```
+
+**Karat targets.** Approx. 0.50, 0.833, 0.948 across three test cases. All must land within ±0.02.
+
+### Part 4 — optimization follow-up (discussion)
+
+1. Precompute per-obstacle pool once (above).
+2. Primitive `int[]` for pool — no autoboxing per sample.
+3. `ThreadLocalRandom.current()` or `SplittableRandom` — lock-free per thread.
+4. Short-circuit inner loop when `simTime > pb`.
+5. Parallelise 10 000 trials across `Runtime.availableProcessors()` (`parallelStream` or explicit `ExecutorService`).
+6. Enumerate exactly if remaining-combination count is small (deterministic; no variance).
+
+### Part 5 — live time follow-up (discussion + skeleton)
+
+Inject a `java.time.Clock`. Record `startTime = clock.instant()` in `Run` constructor. `getElapsed()` returns `Duration.between(startTime, clock.instant())`. For per-obstacle live times, store timestamps at each `addObstacleTime()`. Test with `Clock.fixed(...)` for determinism.
+
+```java
+class Run {
+    private final Clock clock;
+    private final Instant startTime;
+    Run(Course c, Clock clock) { this.course = c; this.clock = clock; this.startTime = clock.instant(); }
+    Duration getElapsed() { return Duration.between(startTime, clock.instant()); }
+}
+```
+
+**Cross-link.** [`karat-phase4-canonical.md §4.1`](karat-phase4-canonical.md#41-obstacle-course-runcollection--5-parts), [`10_testing.md`](../10_testing.md).
+
+---
+
+## P2 Solution — Gym Membership
+
+### Part 1 — fix paid-members bug
+
+**Bugs (two).** (1) Filter only counts `GOLD`, missing `SILVER`. (2) Divide-by-zero if `members` is empty.
+
+**Fix.**
+```java
+long totalPaid = members.stream()
+    .filter(m -> m.membershipStatus == MembershipStatus.GOLD
+              || m.membershipStatus == MembershipStatus.SILVER)
+    .count();
+
+int total = members.size();
+double conversionRate = total == 0 ? 0.0 : (double) totalPaid / total * 100.0;
+```
+
+**Test.** Workbook sample: `totalMembers=5`, `totalPaid=3` (Marie GOLD, Joe SILVER, John promoted SILVER), `conversionRate ≈ 60.0`.
+
+### Part 2 — workout session tracking
+
+```java
+class WorkoutSession {
+    int memberId;
+    Instant startTime;
+    int durationMinutes;
+    public WorkoutSession(int memberId, Instant start, int minutes) {
+        this.memberId = memberId; this.startTime = start; this.durationMinutes = minutes;
+    }
+}
+
+// inside Membership:
+private final Map<Integer, List<WorkoutSession>> sessionsByMember = new HashMap<>();
+
+public void recordWorkout(WorkoutSession s) {
+    sessionsByMember.computeIfAbsent(s.memberId, k -> new ArrayList<>()).add(s);
+}
+
+public List<WorkoutSession> getMemberSessions(int memberId) {
+    return sessionsByMember.getOrDefault(memberId, List.of());
+}
+```
+
+### Part 3 — average session minutes
+
+```java
+public double getAverageSessionMinutes(int memberId) {
+    List<WorkoutSession> list = getMemberSessions(memberId);
+    if (list.isEmpty()) return 0.0;
+    return list.stream()
+        .mapToInt(s -> s.durationMinutes)
+        .average()
+        .orElse(0.0);
+}
+```
+
+**Discussion talking points.**
+- Empty case → `0.0` (or `Optional<Double>` if you want "absent" semantics).
+- Thread safety → `ConcurrentHashMap` + `CopyOnWriteArrayList` for concurrent `recordWorkout`.
+- Whether `recordWorkout` should validate member existence.
+
+**Cross-link.** [`karat-phase4-canonical.md §4.2`](karat-phase4-canonical.md#42-gym-membership--3-parts), [`02_collections.md`](../02_collections.md), [`06_java8_plus.md`](../06_java8_plus.md).
+
+---
+
+## P3 Solution — Highway Toll Log
+
+### Part 1 — `LogEntry` parser (read-and-explain)
+
+The interviewer wants you to voice what the parser does. Key points: splits on space; parses `timestamp` as `double`, `plate` as `String`, location+direction combined into token `NNND` where the last char is direction (`E` or `W`), the rest is decimal. Failure modes: bad direction char → explicit `IllegalArgumentException`; too few tokens → `ArrayIndexOutOfBoundsException`; non-numeric location → `NumberFormatException`.
+
+### Part 2 — `countJourneys()`
+
+**Contract.** Complete journey per plate = `ENTRY → 0+ MAINROAD → EXIT`. Return total across all plates.
+
+```java
+public int countJourneys() {
+    Map<String, String> state = new HashMap<>();
+    int journeys = 0;
+    for (LogEntry e : entries) {
+        String prev = state.get(e.licensePlate);
+        switch (e.boothType) {
+            case "ENTRY":
+                state.put(e.licensePlate, "ENTRY");
+                break;
+            case "MAINROAD":
+                if ("ENTRY".equals(prev) || "MAINROAD".equals(prev))
+                    state.put(e.licensePlate, "MAINROAD");
+                break;
+            case "EXIT":
+                if ("ENTRY".equals(prev) || "MAINROAD".equals(prev)) {
+                    journeys++;
+                    state.remove(e.licensePlate);
+                }
+                break;
+        }
+    }
+    return journeys;
+}
+```
+
+**Sample.** JOX304 → 1, THX138 → 2, total 3. `assert logFile.countJourneys() == 3;`
+
+**Assumption from prompt.** *"Log contains only complete journeys, no missing entries."* The state machine above handles orphan `MAINROAD`/`EXIT` gracefully anyway.
+
+### Part 3 — likely follow-ups
+
+- `Map<String, Integer> countJourneysByPlate()` — per-plate counter via `counts.merge(plate, 1, Integer::sum)`.
+- `double averageJourneyDuration()` — remember ENTRY timestamp per plate; on EXIT, sum `(exit.ts - entry.ts)`; divide by count.
+- `String longestJourneyPlate()` — same shape as average; track max + plate.
+- `List<String> validate()` — detect orphaned EXIT, ENTRY-during-ENTRY, direction changes mid-journey.
+- `Consumer<LogEntry> streamingCount()` — refactor into a `Consumer<LogEntry>` that closes over the state map, so a very large log can be processed lazily.
+
+**Cross-link.** [`karat-phase4-canonical.md §4.3`](karat-phase4-canonical.md#43-highway-toll-log-countjourneys--3-parts), [`02_collections.md`](../02_collections.md), [`16_debugging.md`](../16_debugging.md).
 
 ---
 

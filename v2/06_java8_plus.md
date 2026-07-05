@@ -3,6 +3,8 @@
 > [← All topics](./00_INDEX.md) · [📝 Doubts log](./doubts/06_java8_plus_doubts.md) · [← Prev: 05 Strings](./05_strings.md) · [Next: 07 JVM →](./07_jvm.md)
 >
 > **Priority:** 🟡 High · **Related topics:** [02 Collections (Streams)](./02_collections.md) · [03 OOP (functional interfaces, records)](./03_oop_language.md) · [01 Concurrency (CompletableFuture)](./01_concurrency.md)
+>
+> **Appears in Karat as →** [Phase 3 Q3 — lambda + non-final loop var](./Practice/karat-phase3-canonical.md#43-q3--lambda-capturing-a-loop-variable) · [Phase 3 Q8 — for-loop → `IntStream`](./Practice/karat-phase3-canonical.md#48-q8--convert-a-for-loop-into-a-stream) · [Phase 3 Q9 — captured mutation vs reassignment](./Practice/karat-phase3-canonical.md#49-q9--lambda-captured-collections) · [Phase 4 P2 — `computeIfAbsent`](./Practice/karat-phase4-canonical.md#42-gym-membership--3-parts)
 
 ## Contents
 
