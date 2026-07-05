@@ -5,6 +5,8 @@
 > **Priority:** 🔴 Critical · **Related topics:** [01 Concurrency (concurrent collections)](./01_concurrency.md) · [03 OOP (equals/hashCode, generics)](./03_oop_language.md) · [06 Java 8+ (Streams)](./06_java8_plus.md) · [16 Debugging (mutation during iteration)](./16_debugging.md)
 >
 > **Practice:** [Karat ladder problems](./Practice/karat-ladder-problems.md) · [DataStructures notes](./DataStructures/DataStructures.md)
+>
+> **Appears in Karat as →** [Phase 2 §4.4 — map key mutability](./Practice/karat-phase2-quickfire.md#44-map-key-mutability) · [Phase 3 Q1 — shared static list](./Practice/karat-phase3-canonical.md#41-q1--shared-mutable-state-static-list) · [Phase 4 P2 — `Map<Id, List<Session>>` recorder](./Practice/karat-phase4-canonical.md#42-gym-membership--3-parts) · [Phase 4 P3 — per-plate state map](./Practice/karat-phase4-canonical.md#43-highway-toll-log-countjourneys--3-parts)
 
 ## Contents
 

@@ -3,6 +3,8 @@
 > [← All topics](./00_INDEX.md) · [📝 Doubts log](./doubts/03_oop_language_doubts.md) · [← Prev: 02 Collections](./02_collections.md) · [Next: 04 Exceptions →](./04_exceptions.md)
 >
 > **Priority:** 🔴 Critical · **Related topics:** [06 Java 8+ (functional interfaces, records)](./06_java8_plus.md) · [09 SOLID](./09_solid.md) · [04 Exceptions](./04_exceptions.md) · [02 Collections (equals/hashCode, generics)](./02_collections.md)
+>
+> **Appears in Karat as →** [Phase 2 §4.2 `final`](./Practice/karat-phase2-quickfire.md#42-uses-of-final) · [Phase 2 §4.3 PECS](./Practice/karat-phase2-quickfire.md#43-generics-wildcards---extends-t-vs--super-t-pecs) · [Phase 2 §4.10 `==`/equals](./Practice/karat-phase2-quickfire.md#410--vs-equals-and-the-integer-cache) · [Phase 3 Q4 — `==` + intern pool + Integer cache](./Practice/karat-phase3-canonical.md#44-q4---vs-equals--string-pool-and-integer-cache) · [Phase 3 Q7 — primitive vs reference](./Practice/karat-phase3-canonical.md#47-q7--primitive-vs-reference-assignment)
 
 ## Contents
 

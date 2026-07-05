@@ -5,6 +5,8 @@
 > **Priority:** 🔴 Critical · **Related topics:** [02 Collections (concurrent maps)](./02_collections.md) · [07 JVM (memory model)](./07_jvm.md) · [16 Debugging (race conditions)](./16_debugging.md) · [17 Debugging Problems](./17_debugging_problems.md)
 >
 > **Practice:** [Karat debugging problems](./Practice/karat-debugging-problems.md) · [Karat solutions](./Practice/karat-solutions.md)
+>
+> **Appears in Karat as →** [Phase 2 §4.5–4.7 (threading concepts)](./Practice/karat-phase2-quickfire.md#45-does-threading-help-pure-cpu-bound-code) · [Phase 3 Q10 — race counter](./Practice/karat-phase3-canonical.md#410-q10--threading-race-condition) · [Phase 3 Q9 — captured mutation](./Practice/karat-phase3-canonical.md#49-q9--lambda-captured-collections) · [Phase 4 P1.3–1.4 — Monte-Carlo parallelisation](./Practice/karat-phase4-canonical.md#part-3--implement-chanceofpersonalbestrun-inprogress)
 
 ## Contents
 
