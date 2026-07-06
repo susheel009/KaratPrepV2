@@ -1,4 +1,4 @@
-# 03 — Collections Depth
+# 02 — Collections Depth
 
 > Depth reference. Read for follow-ups beyond the ranked list.
 
@@ -177,4 +177,4 @@ return this.id == t.id && Objects.equals(this.sym, t.sym);
 
 ---
 
-[← 02_java_core](./02_java_core.md) · [→ 04_concurrency.md](./04_concurrency.md)
+[← 01_java_core](./01_java_core.md) · [→ 03_concurrency.md](./03_concurrency.md)

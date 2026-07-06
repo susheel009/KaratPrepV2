@@ -1,4 +1,4 @@
-# 07 — System Design Lite (Citi-flavored)
+# 06 — System Design Lite (Citi-flavored)
 
 > Depth reference. Gemini reports these questions asked ~12/10/7/5/4 times at Citi Karat: SQL vs NoSQL, CAP for banking, REST/GET-POST, DB index, load balancing.
 
@@ -254,4 +254,4 @@ Example: *"We log 500 GB/day today. Growing 40% YoY. In 1 year = 500 × (1.4) ×
 
 ---
 
-[← 06_jvm_gc](./06_jvm_gc.md) · [→ 08_CHEAT_SHEET.md](./08_CHEAT_SHEET.md)
+[← 05_jvm_gc](./05_jvm_gc.md) · [→ 07_MOST_ASKED_QUESTIONS.md](./07_MOST_ASKED_QUESTIONS.md)

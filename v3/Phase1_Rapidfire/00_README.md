@@ -1,26 +1,46 @@
 # Phase 1 — Rapid-fire Fundamentals (~10 min, GRADED)
 
-> **Format (v3 doc):** Interviewer names a topic. You have ~30–60 seconds per answer. Roughly 5–10 concepts in 10 minutes.
+> **Format (v3 doc):** Interviewer names a topic. You have ~30-60 seconds per answer. Roughly 5-10 concepts in 10 minutes.
 > **What they're testing:** fluency + precise vocabulary + version-awareness. NOT depth.
 > **How they grade:** you sound like a senior engineer if you use terms like *hashCode contract*, *effectively final*, *intern pool*, *happens-before*. You sound junior if you say *"the map key thing"*.
 
 ---
 
+## Reading order — LEARN → DRILL → REVIEW
+
+```
+    Learn concepts (in depth as needed)                  Drill              Review
+                    │                                       │                  │
+                    ▼                                       ▼                  ▼
+  ┌────────┐  ┌────────┐  ┌────────┐               ┌────────┐          ┌────────┐
+  │   01   │  │   02   │  │   03   │       ...  ►  │   07   │  ─────►  │   08   │
+  │  java  │  │coll'n's│  │concur- │               │  most  │          │ cheat  │
+  │  core  │  │        │  │ rency  │               │ asked  │          │ sheet  │
+  └────────┘  └────────┘  └────────┘               └────────┘          └────────┘
+     ▲             ▲            ▲
+     │             │            │
+     └─── open only if the drill in 07 exposes a shaky area ───
+```
+
 ## Files in this folder
 
-| File | Purpose | When to read |
-|------|---------|--------------|
-| `00_README.md` | This file — orient | First |
-| `01_MOST_ASKED_QUESTIONS.md` | **Ranked list of concepts with sources.** Priority table. | First study session |
-| `02_java_core.md` | OOP, immutability, exceptions, stack vs heap | Depth reference |
-| `03_collections.md` | ArrayList, LinkedList, HashMap, TreeMap, LinkedHashMap | Depth reference |
-| `04_concurrency.md` | synchronized, volatile, wait/notify, ExecutorService | Depth reference |
-| `05_streams_optional.md` | Streams, map vs flatMap, Optional | Depth reference |
-| `06_jvm_gc.md` | Heap/stack, GC algorithms, JIT | Depth reference |
-| `07_system_design_lite.md` | SQL/NoSQL, CAP, REST, GET/POST, index, load balancing | Depth reference (per Gemini, Citi asks these) |
-| `08_CHEAT_SHEET.md` | 30-sec answers | Mon 11 AM–12 PM only |
+| # | File | Purpose | When to read |
+|:-:|------|---------|--------------|
+| 00 | `00_README.md` | This — orient | First |
+| 01 | `01_java_core.md` | OOP, immutability, exceptions, stack vs heap | Concepts |
+| 02 | `02_collections.md` | ArrayList, LinkedList, HashMap, TreeMap, LinkedHashMap | Concepts |
+| 03 | `03_concurrency.md` | synchronized, volatile, wait/notify, ExecutorService | Concepts |
+| 04 | `04_streams_optional.md` | Streams, map vs flatMap, Optional | Concepts |
+| 05 | `05_jvm_gc.md` | Heap/stack, GC algorithms, JIT | Concepts |
+| 06 | `06_system_design_lite.md` | SQL/NoSQL, CAP, REST, GET/POST, index, load balancing | Concepts (Citi asks these) |
+| 07 | **`07_MOST_ASKED_QUESTIONS.md`** | **Ranked list of concepts with sources — the drill** | 🔴 **Main drill file** |
+| 08 | `08_CHEAT_SHEET.md` | 30-sec answers | Mon 11 AM-12 PM only |
 
 Panic sheets for Spring + Kafka: `../panic_sheets/`.
+
+**Realistic study path (limited time):**
+- **Under time pressure:** Go directly to `07_MOST_ASKED_QUESTIONS.md`. Recite answers aloud. Only open a concept file (01-06) if a specific answer feels shaky.
+- **With time to burn:** Read 01-06 first, then drill 07.
 
 ---
 
@@ -50,12 +70,10 @@ Beat 3 — EXAMPLE.     One concrete Java identifier or the classic gotcha.
 
 ## Study directive
 
-**Study 4 (Sun 9–10 PM):** Read `01_MOST_ASKED_QUESTIONS.md`. Recite each Tier-1 answer aloud in ≤30 sec. Do not read the depth files yet.
+**Round 1 — Drill:** `07_MOST_ASKED_QUESTIONS.md`. Recite each Tier-1 answer aloud in ≤30 sec.
 
-**Study 6 (Mon 7–10 AM):** Recite Tier-1 answers aloud again. Then drill Tier-2. Then skim Tier-3.
+**Round 2 — Depth as needed:** If Tier-1 answer feels shaky, open the matching `01`-`06` file. Do NOT read the depth files start-to-finish.
 
-**Study 8 (Mon 11 AM–12 PM):** `08_CHEAT_SHEET.md` only. Cover → say aloud → uncover.
+**Round 3 — Recall (Mon 11 AM):** `08_CHEAT_SHEET.md`. Cover → say aloud → uncover.
 
-If a Tier-1 answer feels shaky when you say it aloud, THEN open the matching `02–07_*.md` file for depth. Do not read the depth files start-to-finish — you don't have time.
-
-[→ 01_MOST_ASKED_QUESTIONS.md](./01_MOST_ASKED_QUESTIONS.md)
+[→ 07_MOST_ASKED_QUESTIONS.md](./07_MOST_ASKED_QUESTIONS.md)

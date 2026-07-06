@@ -38,19 +38,19 @@ v3/
 │
 ├── Phase2_Debugging/         (10 min — single-class snippets)
 │   ├── 00_README.md
-│   ├── 01_ACTUAL_INTERVIEW_QUESTIONS.md   ← v3 doc verbatim + your remembered stock DTO
-│   ├── 02_WORKBOOK_QUESTIONS.md            ← v2 doc's 10
-│   ├── 03_MOST_ASKED_GEMINI.md             ← Gemini top-10 with sources
-│   ├── 04_concepts_prioritized.md
+│   ├── 02_ACTUAL_INTERVIEW_QUESTIONS.md   ← v3 doc verbatim + your remembered stock DTO
+│   ├── 03_WORKBOOK_QUESTIONS.md            ← v2 doc's 10
+│   ├── 04_MOST_ASKED_GEMINI.md             ← Gemini top-10 with sources
+│   ├── 01_concepts_prioritized.md
 │   ├── 05_sample_problems.md               ← 23 fresh samples
 │   └── 06_CHEAT_SHEET.md
 │
 ├── Phase3_Multipart/         (35 min — multi-class ladder)
 │   ├── 00_README.md
-│   ├── 01_STOCK_PRICE_LADDER.md            ← v3 doc VERBATIM, all 5 parts, full solutions
-│   ├── 02_WORKBOOK_PROBLEMS.md             ← v2 doc's 3
-│   ├── 03_MOST_ASKED_GEMINI.md             ← Badge Access, Subdomain, Credit/Debit, Portfolio, Order Book
-│   ├── 04_patterns_and_ds.md
+│   ├── 02_STOCK_PRICE_LADDER.md            ← v3 doc VERBATIM, all 5 parts, full solutions
+│   ├── 03_WORKBOOK_PROBLEMS.md             ← v2 doc's 3
+│   ├── 04_MOST_ASKED_GEMINI.md             ← Badge Access, Subdomain, Credit/Debit, Portfolio, Order Book
+│   ├── 01_patterns_and_ds.md
 │   ├── 05_sample_problems.md               ← 10 fresh samples
 │   └── 06_CHEAT_SHEET.md
 │
@@ -73,18 +73,18 @@ Sleep blocks are in bold — treat them as scheduled work, not breaks.
 | S2 | Sat 11:45 PM – 12:00 AM | 15m | Bedroom prep: dark, 18–20 °C, phone in another room | Sleep hygiene |
 | **Sleep 1** | **Sun 12 AM – Sun 8 AM** | **8h** | **SLEEP** | Memory consolidation is study |
 | B1 | Sun 8–9 AM | 1h | Wake, protein breakfast, 10 min walk in morning light | Cortisol reset |
-| **Study 1** | Sun 9 AM – 12 PM | 3h | **Phase 2 Debugging:** read `01_ACTUAL_INTERVIEW_QUESTIONS.md` + `02_WORKBOOK_QUESTIONS.md`. Say answers aloud. No peeking. | Front-load hardest recall |
+| **Study 1** | Sun 9 AM – 12 PM | 3h | **Phase 2 Debugging:** read `02_ACTUAL_INTERVIEW_QUESTIONS.md` + `03_WORKBOOK_QUESTIONS.md`. Say answers aloud. No peeking. | Front-load hardest recall |
 | B2 | Sun 12–1 PM | 1h | Lunch (moderate protein + veg, avoid heavy carbs), 15 min walk | Sub-conscious consolidation |
-| **Study 2** | Sun 1–5 PM | 4h | **Phase 3 Multipart:** write **Stock Price ladder** (`01_STOCK_PRICE_LADDER.md`) TWICE from blank editor. Do NOT copy-paste. | Muscle memory. This is your actual problem type. |
+| **Study 2** | Sun 1–5 PM | 4h | **Phase 3 Multipart:** write **Stock Price ladder** (`02_STOCK_PRICE_LADDER.md`) TWICE from blank editor. Do NOT copy-paste. | Muscle memory. This is your actual problem type. |
 | B3 | Sun 5–6 PM | 1h | Dinner, 20 min walk, no screens | Break the plateau |
-| **Study 3** | Sun 6–9 PM | 3h | **Phase 3 Multipart:** write **Obstacle Course** + **Gym Membership** + **Toll Log** from `02_WORKBOOK_PROBLEMS.md`, blank-editor, 30 min each. | Complete the workbook set |
-| **Study 4** | Sun 9–10 PM | 1h | **Phase 1 Rapidfire:** `Phase1_Rapidfire/01_MOST_ASKED_QUESTIONS.md` — recite aloud in ≤30 sec each. Loop until fluent. | Priming; tone-setter |
-| **Study 5** | Sun 10–10:45 PM | 45m | **Phase 2 Debugging:** speed drill only the ones you fumbled in Study 1 + `03_MOST_ASKED_GEMINI.md` skim | Spaced retrieval |
+| **Study 3** | Sun 6–9 PM | 3h | **Phase 3 Multipart:** write **Obstacle Course** + **Gym Membership** + **Toll Log** from `03_WORKBOOK_PROBLEMS.md`, blank-editor, 30 min each. | Complete the workbook set |
+| **Study 4** | Sun 9–10 PM | 1h | **Phase 1 Rapidfire:** `Phase1_Rapidfire/07_MOST_ASKED_QUESTIONS.md` — recite aloud in ≤30 sec each. Loop until fluent. | Priming; tone-setter |
+| **Study 5** | Sun 10–10:45 PM | 45m | **Phase 2 Debugging:** speed drill only the ones you fumbled in Study 1 + `04_MOST_ASKED_GEMINI.md` skim | Spaced retrieval |
 | S3 | Sun 10:45–11 PM | 15m | Wind-down: warm shower, dim lights, no phone, lay out clothes, alarm set | Sleep hygiene |
 | **Sleep 2** | **Sun 11 PM – Mon 6 AM** | **7h** | **SLEEP** | Consolidates today's learning |
 | B4 | Mon 6–7 AM | 1h | Wake, cold water on face, protein breakfast, 10 min meditation, LAST coffee | Prime nervous system |
 | **Study 6** | Mon 7–10 AM | 3h | **Full rehearsal.** Talk aloud, don't type. Cover: Stock Price ladder + workbook 3 (describe fixes + tests + follow-ups) + Phase 2 verbatim Qs. | Verbal rehearsal |
-| **Study 7** | Mon 10–11 AM | 1h | **Phase 3 `03_MOST_ASKED_GEMINI.md`** — Badge Access, Subdomain skim. `panic_sheets/` skim. | Insurance |
+| **Study 7** | Mon 10–11 AM | 1h | **Phase 3 `04_MOST_ASKED_GEMINI.md`** — Badge Access, Subdomain skim. `panic_sheets/` skim. | Insurance |
 | **Study 8** | Mon 11 AM – 12 PM | 1h | **All 3 `06_CHEAT_SHEET.md` files.** No new material. Cover answer → say aloud → uncover. | Prime working memory |
 | B5 | Mon 12–1 PM | 1h | Light lunch (soup + protein, NO heavy carbs), drive to office | Steady blood sugar |
 | B6 | Mon 1–1:30 PM | 30m | Settle, bathroom, water, laptop check, test camera + audio + IDE | Zero startup friction |

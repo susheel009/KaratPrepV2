@@ -1,4 +1,4 @@
-# 01 — Most-Asked Phase 1 Concepts (Ranked)
+# 07 — Most-Asked Phase 1 Concepts (Ranked)
 
 > **Every entry has a source citation.** No "trust me" claims.
 > Sources: `[v3 doc]` = your Deloitte→Citi Karat prep doc (source of truth for topic areas). `[v2 doc]` = Citi Karat workbook Q&A. `[Gemini]` = Gemini WebSearch aggregation. `[WS]` = my own WebSearch verification. `[general Java]` = broadly known; verify at your own pace.
@@ -399,4 +399,4 @@ If asked something version-specific and you're unsure: *"On the version I usuall
 
 ---
 
-[← 00_README](./00_README.md) · [→ 02_java_core.md](./02_java_core.md) · [Cheat Sheet →](./08_CHEAT_SHEET.md)
+[← 06_system_design_lite](./06_system_design_lite.md) · [→ 08_CHEAT_SHEET.md](./08_CHEAT_SHEET.md)

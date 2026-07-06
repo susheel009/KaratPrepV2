@@ -1,4 +1,4 @@
-# 06 — JVM + Garbage Collection Depth
+# 05 — JVM + Garbage Collection Depth
 
 > Depth reference. Gemini reports "JVM garbage collection at high level" ~8 times for Citi Karat.
 
@@ -202,4 +202,4 @@ This is invisible from your code. But you may be asked "why is my microbenchmark
 
 ---
 
-[← 05_streams_optional](./05_streams_optional.md) · [→ 07_system_design_lite.md](./07_system_design_lite.md)
+[← 04_streams_optional](./04_streams_optional.md) · [→ 06_system_design_lite.md](./06_system_design_lite.md)

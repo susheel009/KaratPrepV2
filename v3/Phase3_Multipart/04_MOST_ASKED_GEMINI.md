@@ -1,4 +1,4 @@
-# 03 — Most-Asked Ladder Problems per Gemini (Top 5, With Sources)
+# 04 — Most-Asked Ladder Problems per Gemini (Top 5, With Sources)
 
 > Ranked by community-report frequency. Every entry has source + date + independent WebSearch verification where done.
 
@@ -360,4 +360,4 @@ If you see the Part 1 setup and think about which of these 4 the bug is, you'll 
 
 ---
 
-[← 02_WORKBOOK_PROBLEMS](./02_WORKBOOK_PROBLEMS.md) · [→ 04_patterns_and_ds.md](./04_patterns_and_ds.md)
+[← 03_WORKBOOK_PROBLEMS](./03_WORKBOOK_PROBLEMS.md) · [→ 05_sample_problems.md](./05_sample_problems.md)

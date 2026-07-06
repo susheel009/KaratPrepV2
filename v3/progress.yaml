@@ -1,0 +1,170 @@
+### Karat prep tracker — log sessions and feelings; I update this for you.
+### Rule: this is data. Read v3/DASHBOARD.md for advice.
+
+last_updated: 2026-07-05T18:05:00
+
+interview:
+  when: 2026-07-06T14:00:00
+  role: Citi — Karat Java (retake)
+  format: 4 phases in ~60 min
+  focus: Java only. Spring + Kafka = panic sheets only.
+
+### ─── Current state ────────────────────────────────────────
+current_state:
+  feeling: 4               # calmed by white noise + prayer + walk earlier
+  last_break_at: 2026-07-05T13:20:00
+  caffeine_last_dose_at: 2026-07-05T11:20:00   # in milk with breakfast; clears ~17:30
+  sleep_hours_last_night: 6.83  # 04:00 → 10:50 = 6h 50m
+  water_intake: good
+  fuel:
+    breakfast_at: 2026-07-05T11:20:00
+    breakfast: "4 eggs + avocado + coffee in milk"
+    supplements_am:
+      - Harmonic Arts Mushroom 5 (tincture)
+      - Magnesium
+      - Zinc
+      - Vitamin D3
+      - Vitamin C
+      - CoQ10
+      - Fish oil 1200mg (EPA + DHA)
+
+feeling_scale:
+  1-2: calm and focused
+  3-4: OPTIMAL for learning
+  5-6: anxious but functional — 3-min reset
+  7-8: STOP; physiological sigh x3
+  9-10: 20-min walk + food + no material
+
+### ─── Time budget ─────────────────────────────────────────
+budget:
+  total_available_hours: 22.0
+  hours_used: 3.2
+  hours_remaining: 18.8
+  wall_time_since_first_session_min: 260  # 11:30 → 15:50
+  study_time_min: 192                     # 110 + 47 + ~35 stock price
+  efficiency_pct: 74
+
+### ─── Sessions ────────────────────────────────────────────
+sessions:
+  - start: 2026-07-05T11:30
+    end:   2026-07-05T13:20
+    duration_min: 110
+    topic: "Phase 1 README, 07_MOST_ASKED_QUESTIONS (skim); Phase 2 README, 01_concepts_prioritized, 02_ACTUAL_INTERVIEW_QUESTIONS, 03_WORKBOOK_QUESTIONS, 04_MOST_ASKED_GEMINI"
+    feeling_start: 7
+    feeling_end: 4
+    method: skim + prayer + white noise + walk
+    status: partial
+    notes: "Skimmed most; feels remembered but needs spaced retrieval to lock in."
+
+  - start: 2026-07-05T14:15
+    end:   2026-07-05T15:02
+    duration_min: 47
+    topic: "Phase 3 → 01_patterns_and_ds.md (full read incl. HashMap methods deep-dive + all 4 patterns)"
+    feeling_start: 4
+    feeling_end: null
+    method: read + Gemini clarifications
+    status: done
+
+  - start: 2026-07-05T15:15
+    end:   2026-07-05T15:20
+    duration_min: 5
+    topic: "Phase 3 → 03_WORKBOOK_PROBLEMS.md (started, then paused to check remodeled Stock Price)"
+    status: partial
+
+  - start: 2026-07-05T15:20
+    end:   2026-07-05T15:50
+    duration_min: 30
+    topic: "Phase 3 → 02_STOCK_PRICE_LADDER.md (remodeled Parts 1-5 read)"
+    status: done
+    notes: "MAJOR P0 item complete. Pattern locked: constructor bug + unordered trap + cross-class Portfolio + max drawdown chronological scan + design/threading discussion."
+
+  - start: 2026-07-05T15:50
+    end:   2026-07-05T16:20
+    duration_min: 30
+    topic: "Phase 3 → 03_WORKBOOK_PROBLEMS.md (read)"
+    status: done
+
+  - start: 2026-07-05T16:20
+    end:   2026-07-05T18:05
+    duration_min: 0
+    topic: "BREAK — dinner + family time"
+    status: break
+    notes: "Necessary. Efficiency dropped 74→63% but morale reset."
+
+interview_day_plan_v2:
+  # NEW plan per user check-in at 18:05
+  study_tonight_hours: 4
+  sleep_window: "00:00 → 05:00"  # 5h
+  wake: "05:00"
+  morning_study_window: "05:30 → 11:00"  # cheat sheets only
+  depart: "12:30"
+  train_nap: "13:00 → 13:45"    # 45 min buffer to 14:00
+  interview: 2026-07-06T14:00:00
+  next_immediate:
+    - Mock 3 (solo or with friend) 18:20-19:50
+    - Debrief 19:50-20:20
+    - Java runnable practice 20:20-22:00
+    - Cheat sheets 22:00-23:00
+    - Wind down 23:00-24:00
+
+### ─── Priorities (updated for new file order) ─────────────
+priorities:
+  P0_next_up:
+    - v3/Phase3_Multipart/01_patterns_and_ds.md   # LEARN patterns first
+    - v3/Phase3_Multipart/02_STOCK_PRICE_LADDER.md # APPLY on the actual expected Q
+    - v3/mock_interviews/mock1_medium_tradehistory.md  # Sunday 15:00
+    - v3/mock_interviews/mock3_hard_nested_dto.md      # Sunday 19:30
+  P1_high:
+    - v3/Phase3_Multipart/03_WORKBOOK_PROBLEMS.md
+    - v3/Phase3_Multipart/04_MOST_ASKED_GEMINI.md   # Badge Access, Subdomain
+    - v3/Phase2_Debugging/05_sample_problems.md     # drill 5
+    - v3/Phase1_Rapidfire/07_MOST_ASKED_QUESTIONS.md # recall drill
+  P2_medium:
+    - v3/Phase3_Multipart/05_sample_problems.md   # drill 3
+    - v3/Phase1_Rapidfire/{01..06}_*.md           # only if shaky
+    - v3/Phase1_Rapidfire/08_CHEAT_SHEET.md       # Mon 11 AM
+    - v3/Phase2_Debugging/06_CHEAT_SHEET.md
+    - v3/Phase3_Multipart/06_CHEAT_SHEET.md
+  P3_defer_or_skip:
+    - v3/panic_sheets/spring_panic.md   # SKIM only
+    - v3/panic_sheets/kafka_panic.md    # SKIM only
+    - v3/mock_interviews/mock2_medium_ecommerce.md   # optional Mon warm-up
+    - v3/mock_interviews/mock4_hard_login_events.md  # optional buffer
+
+completed:
+  - Phase 2: 01_concepts_prioritized (skim)
+  - Phase 2: 02_ACTUAL_INTERVIEW_QUESTIONS (skim)
+  - Phase 2: 03_WORKBOOK_QUESTIONS (skim)
+  - Phase 2: 04_MOST_ASKED_GEMINI (skim)
+  - Phase 1: 07_MOST_ASKED_QUESTIONS (skim)
+  - Phase 1: README
+  - Phase 2: README
+  - 00_STRATEGY.md
+  - Phase 3: 01_patterns_and_ds (full read, 15:02)
+  - Phase 3: 02_STOCK_PRICE_LADDER (remodeled 5-part read, 15:50) ⭐
+  - Phase 3: 03_WORKBOOK_PROBLEMS (read, 16:20)
+
+blockers_noted:
+  - coffee at 11:20 in milk — anxiety peak now, clears ~17:30
+  - background music earworms (anxiety symptom, not music)
+  - cramming overwhelm
+
+reset_log:
+  - at: 2026-07-05T13:15:00
+    method: white_noise + prayer/meditation + brief walk earlier
+    feeling_before: 7
+    feeling_after: 4
+
+### ─── Monday plan ─────────────────────────────────────────
+interview_day_plan:
+  wake_up_at: null           # aim 07:00
+  breakfast_at: null         # 07:30
+  final_review_from: null    # 11:00 — cheat sheets only
+  final_review_until: null   # 12:00
+  light_walk_at: null        # 12:00-12:30
+  depart_at: null            # 13:00
+  arrive_at: null            # 13:30 buffer
+  interview_at: 2026-07-06T14:00:00
+
+notes:
+  - Skimmed material needs active recall drill to convert to durable memory. Mocks do double duty as retrieval practice.

@@ -1,4 +1,4 @@
-# 02 — Workbook Questions (10 from v2 doc)
+# 03 — Workbook Questions (10 from v2 doc)
 
 > **Source:** the earlier Citi Karat workbook doc (`v2/Karat Java Study Guide - Phase 3 and 4.docx`). Ten canonical Phase 3 snippets. Second-priority after the v3 doc's 2 questions, but still directly reported from Citi Karat.
 
@@ -226,4 +226,4 @@ System.out.println(c.value);
 
 ---
 
-[← 01_ACTUAL_INTERVIEW_QUESTIONS](./01_ACTUAL_INTERVIEW_QUESTIONS.md) · [→ 03_MOST_ASKED_GEMINI.md](./03_MOST_ASKED_GEMINI.md)
+[← 02_ACTUAL_INTERVIEW_QUESTIONS](./02_ACTUAL_INTERVIEW_QUESTIONS.md) · [→ 04_MOST_ASKED_GEMINI.md](./04_MOST_ASKED_GEMINI.md)

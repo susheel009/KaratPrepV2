@@ -1,4 +1,4 @@
-# 02 — Java Core Depth (OOP, Immutability, Exceptions, Stack vs Heap)
+# 01 — Java Core Depth (OOP, Immutability, Exceptions, Stack vs Heap)
 
 > Depth reference. Read only if a Tier-1 answer felt shaky when you said it aloud in the drill.
 
@@ -169,4 +169,4 @@ switch (x) {
 
 ---
 
-[← 01_MOST_ASKED_QUESTIONS](./01_MOST_ASKED_QUESTIONS.md) · [→ 03_collections.md](./03_collections.md)
+[← 00_README](./00_README.md) · [→ 02_collections.md](./02_collections.md)

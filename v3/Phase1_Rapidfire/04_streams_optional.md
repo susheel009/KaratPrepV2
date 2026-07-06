@@ -1,4 +1,4 @@
-# 05 — Streams + `Optional` Depth
+# 04 — Streams + `Optional` Depth
 
 > Depth reference. Explicit v3 doc topic: *"Streams: map vs flatMap, Optional usage, side effects, when not to use parallel streams."*
 
@@ -264,4 +264,4 @@ Don't use `peek` for side effects in production — it's debug-only. May be skip
 
 ---
 
-[← 04_concurrency](./04_concurrency.md) · [→ 06_jvm_gc.md](./06_jvm_gc.md)
+[← 03_concurrency](./03_concurrency.md) · [→ 05_jvm_gc.md](./05_jvm_gc.md)

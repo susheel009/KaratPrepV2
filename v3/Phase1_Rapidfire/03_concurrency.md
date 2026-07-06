@@ -1,4 +1,4 @@
-# 04 — Concurrency Depth
+# 03 — Concurrency Depth
 
 > Depth reference. `synchronized`, `volatile`, thread pools, pitfalls. All explicitly on v3 doc's Phase 1 topic list.
 
@@ -273,4 +273,4 @@ try {
 
 ---
 
-[← 03_collections](./03_collections.md) · [→ 05_streams_optional.md](./05_streams_optional.md)
+[← 02_collections](./02_collections.md) · [→ 04_streams_optional.md](./04_streams_optional.md)

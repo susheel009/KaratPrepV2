@@ -473,9 +473,9 @@ false
 Under real interview time pressure:
 - **20+/23** — excellent. You've internalised the patterns.
 - **15–19/23** — solid. Drill the ones you missed.
-- **10–14/23** — vulnerable. Prioritise revisiting `04_concepts_prioritized.md`.
+- **10–14/23** — vulnerable. Prioritise revisiting `01_concepts_prioritized.md`.
 - **<10/23** — you need to slow down and drill fewer patterns until they're automatic. Focus on the top 5 categories.
 
 ---
 
-[← 04_concepts_prioritized](./04_concepts_prioritized.md) · [→ 06_CHEAT_SHEET.md](./06_CHEAT_SHEET.md)
+[← 01_concepts_prioritized](./01_concepts_prioritized.md) · [→ 06_CHEAT_SHEET.md](./06_CHEAT_SHEET.md)

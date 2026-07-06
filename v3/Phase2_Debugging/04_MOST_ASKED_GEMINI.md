@@ -1,4 +1,4 @@
-# 03 — Most-Asked Debug Snippets per Gemini (Top 10, With Sources)
+# 04 — Most-Asked Debug Snippets per Gemini (Top 10, With Sources)
 
 > Ranked by frequency in Gemini's aggregation of Reddit, LeetCode Discuss, Blind, Glassdoor over the last 12 months. Every entry has source + date + WebSearch note where I independently verified.
 
@@ -388,4 +388,4 @@ For debug snippets specifically, WebSearch confirmed:
 
 ---
 
-[← 02_WORKBOOK_QUESTIONS](./02_WORKBOOK_QUESTIONS.md) · [→ 04_concepts_prioritized.md](./04_concepts_prioritized.md)
+[← 03_WORKBOOK_QUESTIONS](./03_WORKBOOK_QUESTIONS.md) · [→ 05_sample_problems.md](./05_sample_problems.md)

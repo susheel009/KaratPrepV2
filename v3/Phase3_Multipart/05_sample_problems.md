@@ -607,4 +607,4 @@ Time yourself. Target: **20–25 min per problem** by the end of Sunday.
 
 ---
 
-[← 04_patterns_and_ds](./04_patterns_and_ds.md) · [→ 06_CHEAT_SHEET.md](./06_CHEAT_SHEET.md)
+[← 01_patterns_and_ds](./01_patterns_and_ds.md) · [→ 06_CHEAT_SHEET.md](./06_CHEAT_SHEET.md)

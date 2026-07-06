@@ -1,4 +1,4 @@
-# 04 — Concepts Prioritized for Debugging
+# 01 — Concepts Prioritized for Debugging
 
 > Depth for the traps. Read only if you fumbled a snippet.
 
@@ -316,4 +316,4 @@ String s = """
 
 ---
 
-[← 03_MOST_ASKED_GEMINI](./03_MOST_ASKED_GEMINI.md) · [→ 05_sample_problems.md](./05_sample_problems.md)
+[← 00_README](./00_README.md) · [→ 02_ACTUAL_INTERVIEW_QUESTIONS.md](./02_ACTUAL_INTERVIEW_QUESTIONS.md)
